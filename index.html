@@ -11,56 +11,49 @@
   <style>
     :root {
       --bg: #f6f8fb; --surface: #ffffff; --primary: #1e3a5f; --primary-light: #e8eff7;
-      --accent: #2b6cb0; --success: #2f855a; --success-bg: #e6f4ea; --whatsapp: #128c7e;
+      --accent: #2b6cb0; --success: #2f855a; --success-bg: #e6f4ea;
       --warning: #b7791f; --warning-bg: #fefcbf; --danger: #c53030; --danger-bg: #fed7d7;
       --text: #1a202c; --muted: #64748b; --border: #dce3ec; --radius: 12px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
     body { background: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 40px; }
     header { background: linear-gradient(135deg, var(--primary), #2c5282); color: #fff; padding: 16px 20px; }
-    .header-inner { max-width: 1440px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .header-inner { max-width: 1480px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
     .sync-badge { display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; background: rgba(255,255,255,0.16); }
     .sync-dot { width: 9px; height: 9px; border-radius: 50%; background: #48bb78; }
     .sync-dot.local { background: #ecc94b; }
-    .container { max-width: 1440px; margin: 18px auto; padding: 0 14px; }
+    .container { max-width: 1480px; margin: 18px auto; padding: 0 14px; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; }
-    .login-box { max-width: 470px; margin: 36px auto; }
+    .login-box { max-width: 450px; margin: 40px auto; }
     .form-group { margin-bottom: 14px; }
     label { display: block; font-weight: 700; margin-bottom: 5px; font-size: 0.9rem; }
-    input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.92rem; background: #fff; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 15px; border: none; border-radius: 8px; font-size: 0.88rem; font-weight: 700; cursor: pointer; text-decoration: none; }
+    input, select { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.92rem; background: #fff; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 15px; border: none; border-radius: 8px; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-accent { background: var(--accent); color: #fff; }
     .btn-success { background: var(--success); color: #fff; }
-    .btn-whatsapp { background: var(--whatsapp); color: #fff; }
     .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--border); }
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-sm { padding: 6px 11px; font-size: 0.82rem; }
     .btn-block { width: 100%; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .toolbar-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .role-pill { display: inline-block; background: var(--primary-light); color: var(--primary); padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; }
     .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 13px 15px; }
     .stat-card .value { font-size: 1.55rem; font-weight: 800; color: var(--primary); }
     .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 12px; }
     .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
-    table { width: 100%; border-collapse: collapse; min-width: 1120px; background: #fff; }
-    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: right; font-size: 0.85rem; }
-    th { background: var(--primary-light); color: var(--primary); font-weight: 800; }
-    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
-    .badge-pending { background: #edf2f7; color: #4a5568; }
-    .badge-ready { background: var(--warning-bg); color: var(--warning); }
-    .badge-audited-clean { background: var(--success-bg); color: var(--success); }
-    .badge-audited-mistake { background: var(--danger-bg); color: var(--danger); }
-    .badge-approved { background: #dbeafe; color: #1e40af; }
+    table { width: 100%; border-collapse: collapse; min-width: 1220px; background: #fff; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: right; font-size: 0.84rem; }
+    th { background: var(--primary-light); color: var(--primary); font-weight: 800; white-space: nowrap; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tab-btn { padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border); background: #fff; font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .hidden { display: none !important; }
     .error-msg { color: var(--danger); font-size: 0.88rem; font-weight: 700; margin-top: 8px; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 14px; }
-    .modal-card { background: #fff; border-radius: var(--radius); max-width: 780px; width: 100%; padding: 20px; max-height: 92vh; overflow-y: auto; }
-    .cols-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; background: var(--bg); padding: 12px; border-radius: 8px; border: 1px solid var(--border); margin-top: 6px; }
-    .cols-grid label { display: flex; align-items: center; gap: 7px; margin: 0; font-size: 0.85rem; cursor: pointer; }
-    .user-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); margin-bottom: 8px; }
+    .modal-card { background: #fff; border-radius: var(--radius); max-width: 680px; width: 100%; padding: 20px; max-height: 92vh; overflow-y: auto; }
+    .import-box { border: 1px dashed var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; background: var(--bg); }
   </style>
 </head>
 <body>
@@ -68,138 +61,117 @@
   <div class="header-inner">
     <div>
       <h1>نظام متابعة التدقيق الداخلي للاختبارات</h1>
-      <p>Itqan Hub — مزامنة سحابية حية وإدارة صلاحيات السوبر يوزر</p>
+      <p>Itqan Hub — تسجيل دخول بالإيميل ومزامنة سحابية حية</p>
     </div>
     <div class="sync-badge">
       <span class="sync-dot local" id="syncDot"></span>
-      <span id="syncText">جارٍ الاتصال بالسحابة...</span>
+      <span id="syncText">جارٍ الاتصال...</span>
     </div>
   </div>
 </header>
 
 <div class="container">
+  <!-- Auth Login -->
   <div id="loginView" class="card login-box">
     <h2 style="color:var(--primary); margin-bottom:6px;">تسجيل الدخول</h2>
-    <p style="color:var(--muted); font-size:0.88rem; margin-bottom:14px;">ادخلي بحساب اللجنة الأساسي أو بأي حساب مضاف من السوبر يوزر.</p>
+    <p style="color:var(--muted); font-size:0.88rem; margin-bottom:14px;">أدخلي البريد الإلكتروني وكلمة المرور المسجلة في Firebase Authentication.</p>
     <div class="form-group">
-      <label for="loginModeSelect">نوع الحساب</label>
-      <select id="loginModeSelect" onchange="toggleLoginMode()">
-        <option value="preset">حسابات اللجنة الأساسية</option>
-        <option value="custom">حساب مستخدم مضاف (اسم المستخدم)</option>
-      </select>
-    </div>
-    <div class="form-group" id="presetUserGroup">
-      <label for="userSelect">المستخدم / الصفة</label>
-      <select id="userSelect">
-        <option value="amna">أ. آمنة مخلوق — سوبر يوزر / رئيسة اللجنة</option>
-        <option value="amal">أ. أمل أنور — عضوة لجنة التدقيق</option>
-        <option value="rasha">أ. رشا كايد — عضوة لجنة التدقيق</option>
-        <option value="leadership">المديرة والمديرة المساعدة (قراءة فقط)</option>
-      </select>
-    </div>
-    <div class="form-group hidden" id="customUserGroup">
-      <label for="customUsernameInput">اسم المستخدم</label>
-      <input type="text" id="customUsernameInput" placeholder="مثال: sara_auditor" />
+      <label for="emailInput">البريد الإلكتروني</label>
+      <input type="email" id="emailInput" placeholder="name@example.com" />
     </div>
     <div class="form-group">
-      <label for="accessCodeInput">رمز الدخول / كلمة المرور</label>
-      <input type="password" id="accessCodeInput" onkeydown="if(event.key==='Enter') handleLogin()" />
+      <label for="passwordInput">كلمة المرور</label>
+      <input type="password" id="passwordInput" onkeydown="if(event.key==='Enter') handleEmailLogin()" />
     </div>
-    <button class="btn btn-primary btn-block" onclick="handleLogin()">دخول النظام</button>
-    <div id="loginError" class="error-msg hidden">بيانات الدخول غير صحيحة أو الحساب معطّل.</div>
+    <button class="btn btn-primary btn-block" onclick="handleEmailLogin()">دخول</button>
+    <div id="loginError" class="error-msg hidden">بيانات الدخول غير صحيحة.</div>
   </div>
 
+  <!-- App -->
   <div id="appView" class="hidden">
     <div class="toolbar">
       <div class="toolbar-group">
         <span id="userWelcome" style="font-weight:800; color:var(--primary);"></span>
-        <span id="roleBadge" class="role-pill"></span>
       </div>
       <div class="toolbar-group">
-        <button class="btn btn-accent btn-sm perm-manage-users hidden" onclick="openUsersModal()">إدارة المستخدمين والصلاحيات</button>
-        <button class="btn btn-outline btn-sm perm-manage-semesters hidden" onclick="openSettingsModal()">استيراد Excel</button>
-        <button class="btn btn-success btn-sm perm-export-excel" onclick="exportExcel()">تصدير Excel</button>
+        <button class="btn btn-accent btn-sm" onclick="openImportModal()">استيراد Excel (ملفات / مدققات)</button>
+        <button class="btn btn-success btn-sm" onclick="exportExcel()">تصدير Excel</button>
         <button class="btn btn-danger btn-sm" onclick="handleLogout()">خروج</button>
       </div>
     </div>
 
     <div class="stats-grid">
       <div class="stat-card"><div>إجمالي الملفات</div><div class="value" id="statTotal">0</div></div>
-      <div class="stat-card"><div>مسلمة للتدقيق</div><div class="value" id="statReady" style="color:var(--warning);">0</div></div>
-      <div class="stat-card"><div>تم تدقيقها</div><div class="value" id="statAudited" style="color:var(--success);">0</div></div>
-      <div class="stat-card"><div>معتمدة للتسجيل</div><div class="value" id="statApproved" style="color:#1e40af;">0</div></div>
+      <div class="stat-card"><div>غير موزعة (بدون مدققة)</div><div class="value" id="statUnassigned" style="color:var(--warning);">0</div></div>
+      <div class="stat-card"><div>تم التسليم</div><div class="value" id="statDelivered" style="color:var(--accent);">0</div></div>
+      <div class="stat-card"><div>تم التدقيق</div><div class="value" id="statAudited" style="color:var(--success);">0</div></div>
     </div>
 
-    <div class="card">
+    <div class="tabs">
+      <button class="tab-btn active" id="tabFilesBtn" onclick="switchTab('files')">كشوف تسليم الملفات</button>
+      <button class="tab-btn" id="tabAuditorsBtn" onclick="switchTab('auditors')">المدققات والأنصبة</button>
+    </div>
+
+    <div id="filesTab" class="card">
       <div class="filters">
-        <input type="text" id="searchInput" placeholder="بحث بالمقرر، الشعبة، المعلمة، المدققة..." oninput="renderTable()" />
-        <select id="deptFilter" onchange="renderTable()"><option value="all">جميع الأقسام</option></select>
-        <select id="statusFilter" onchange="renderTable()">
-          <option value="all">جميع الحالات</option>
-          <option value="pending">قيد الرصد</option>
-          <option value="ready">جاهز للتدقيق</option>
-          <option value="audited">تم التدقيق</option>
-          <option value="approved">تم اعتماده</option>
+        <input type="text" id="searchInput" placeholder="بحث بالمقرر، الشعبة، المعلمة، المدققة..." oninput="renderFilesTable()" />
+        <select id="courseFilter" onchange="renderFilesTable()"><option value="all">جميع المقررات</option></select>
+        <select id="assignFilter" onchange="renderFilesTable()">
+          <option value="all">الكل</option>
+          <option value="unassigned">بدون مدققة</option>
+          <option value="assigned">موزعة</option>
         </select>
       </div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>#</th><th>المستوى</th><th>رمز المقرر</th><th>الشعبة</th><th>القسم</th>
-              <th>المعلمة</th><th>المدققة</th><th>جاهز للتدقيق</th><th>تم التدقيق</th><th>النتيجة</th><th>معتمد</th>
+              <th>#</th><th>اسم المقرر</th><th>رمز المقرر</th><th>الشعبة</th>
+              <th>عدد الطالبات</th><th>حجم العينة</th><th>المستوى</th><th>مدرس المقرر</th>
+              <th>التسليم</th><th>اسم المدققة</th><th>تم التدقيق</th><th>حالة الملف</th>
             </tr>
           </thead>
-          <tbody id="recordsBody"></tbody>
+          <tbody id="filesBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="auditorsTab" class="card hidden">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>الاسم الرباعي</th><th>القسم</th><th>المسمى الوظيفي</th>
+              <th>الهاتف</th><th>النصاب</th><th>عدد الملفات</th><th>مجموع حجم العينة</th>
+            </tr>
+          </thead>
+          <tbody id="auditorsBody"></tbody>
         </table>
       </div>
     </div>
   </div>
 </div>
 
-<div id="usersModal" class="modal-backdrop hidden">
+<!-- Import Modal -->
+<div id="importModal" class="modal-backdrop hidden">
   <div class="modal-card">
-    <h3 style="color:var(--primary); margin-bottom:10px;">إدارة المستخدمين والصلاحيات (السوبر يوزر)</h3>
-    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:10px; margin-bottom:12px;">
-      <div><label>الاسم الكامل</label><input type="text" id="newUserName" placeholder="مثال: أ. سارة محمد" /></div>
-      <div><label>اسم المستخدم</label><input type="text" id="newUserId" placeholder="مثال: sara_auditor" /></div>
-      <div><label>كلمة المرور (SHA-256)</label><input type="password" id="newUserPass" /></div>
-      <div>
-        <label>الدور</label>
-        <select id="newUserRole">
-          <option value="auditor">عضوة تدقيق</option>
-          <option value="viewer">استعراض فقط</option>
-          <option value="super_admin">سوبر يوزر</option>
-        </select>
-      </div>
+    <h3 style="color:var(--primary); margin-bottom:12px;">استيراد ملفات Excel</h3>
+    <div class="import-box">
+      <label>1. كشوف تسليم الدرجات (يقبل عمود «اسم المدققة» فارغاً)</label>
+      <input type="file" accept=".xlsx,.xls,.csv" onchange="handleFilesExcel(event)" />
     </div>
-    <div class="cols-grid" id="newUserPerms">
-      <label><input type="checkbox" data-perm="canAudit" checked /> تدقيق وتسليم الملفات</label>
-      <label><input type="checkbox" data-perm="canApproveGrades" checked /> اعتماد الدرجات</label>
-      <label><input type="checkbox" data-perm="canViewReports" checked /> عرض التقارير</label>
-      <label><input type="checkbox" data-perm="canExportExcel" checked /> تصدير Excel</label>
-      <label><input type="checkbox" data-perm="canManageSemesters" /> إدارة الفصول والاستيراد</label>
-      <label><input type="checkbox" data-perm="canManageUsers" /> إدارة المستخدمين</label>
+    <div class="import-box">
+      <label>2. أسماء المدققات والأنصبة (المدققات والانصبة)</label>
+      <input type="file" accept=".xlsx,.xls,.csv" onchange="handleAuditorsExcel(event)" />
     </div>
-    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
-      <button class="btn btn-outline" onclick="closeUsersModal()">إغلاق</button>
-      <button class="btn btn-primary" onclick="saveManagedUser()">حفظ / إضافة المستخدم</button>
-    </div>
-    <div id="usersListBox" style="margin-top:16px;"></div>
-  </div>
-</div>
-
-<div id="settingsModal" class="modal-backdrop hidden">
-  <div class="modal-card" style="max-width:520px;">
-    <h3 style="color:var(--primary); margin-bottom:10px;">استيراد ملف Excel للفصل النشط</h3>
-    <input type="file" accept=".xlsx,.xls,.csv" onchange="handleExcelUpload(event)" />
-    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
-      <button class="btn btn-outline" onclick="closeSettingsModal()">إغلاق</button>
+    <div style="display:flex; justify-content:flex-end;">
+      <button class="btn btn-outline" onclick="closeImportModal()">إغلاق</button>
     </div>
   </div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
   const firebaseConfig = {
@@ -212,197 +184,207 @@
     measurementId: "G-RECFTW7R6H"
   };
 
-  const PRESET_CODES = { amna: "amna2026", amal: "amal2026", rasha: "rasha2026", leadership: "a2026" };
-  const PRESET_USERS = {
-    amna: { name: "أ. آمنة مخلوق", role: "super_admin", permissions: { canAudit: true, canApproveGrades: true, canViewReports: true, canExportExcel: true, canManageSemesters: true, canManageUsers: true } },
-    amal: { name: "أ. أمل أنور", role: "auditor", permissions: { canAudit: true, canApproveGrades: true, canViewReports: true, canExportExcel: true, canManageSemesters: false, canManageUsers: false } },
-    rasha: { name: "أ. رشا كايد", role: "auditor", permissions: { canAudit: true, canApproveGrades: true, canViewReports: true, canExportExcel: true, canManageSemesters: false, canManageUsers: false } },
-    leadership: { name: "المديرة والمديرة المساعدة", role: "viewer", permissions: { canAudit: false, canApproveGrades: false, canViewReports: true, canExportExcel: true, canManageSemesters: false, canManageUsers: false } }
-  };
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.firestore();
 
-  let db = null, isCloudEnabled = false, currentSession = null, records = [], managedUsers = [], accessCodes = { ...PRESET_CODES };
+  let auditFiles = [];
+  let auditors = [];
+  let unsubFiles = null;
+  let unsubAuditors = null;
 
-  async function hashPasswordSHA256(plainText) {
-    const enc = new TextEncoder().encode(String(plainText || ""));
-    const buf = await crypto.subtle.digest("SHA-256", enc);
-    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-  }
-
-  (function initFirebase() {
-    try {
-      firebase.initializeApp(firebaseConfig);
-      db = firebase.firestore();
-      isCloudEnabled = true;
+  auth.onAuthStateChanged(user => {
+    if (user) {
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+      document.getElementById("userWelcome").textContent = user.email;
       document.getElementById("syncDot").classList.remove("local");
-      document.getElementById("syncText").textContent = "متصل بالمزامنة السحابية الحية";
-      db.collection("system_settings").doc("access_codes").onSnapshot(doc => { if (doc.exists) accessCodes = { ...PRESET_CODES, ...doc.data() }; });
-      db.collection("users").onSnapshot(snap => {
-        managedUsers = snap.docs.map(d => ({ username: d.id, ...d.data() }));
-        if (!document.getElementById("usersModal").classList.contains("hidden")) renderManagedUsersList();
-      });
-      db.collection("audit_records").orderBy("index", "asc").onSnapshot(snap => {
-        records = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        if (currentSession) { updateFilters(); renderTable(); }
-      });
+      document.getElementById("syncText").textContent = "متصل بالمزامنة الحية";
+      startListeners();
+    } else {
+      document.getElementById("appView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+      document.getElementById("syncDot").classList.add("local");
+      document.getElementById("syncText").textContent = "غير مسجل الدخول";
+      if (unsubFiles) unsubFiles();
+      if (unsubAuditors) unsubAuditors();
+    }
+  });
+
+  async function handleEmailLogin() {
+    const email = document.getElementById("emailInput").value.trim();
+    const pass = document.getElementById("passwordInput").value;
+    const err = document.getElementById("loginError");
+    err.classList.add("hidden");
+    try {
+      await auth.signInWithEmailAndPassword(email, pass);
     } catch (e) {
-      document.getElementById("syncText").textContent = "وضع التخزين المحلي";
+      err.classList.remove("hidden");
     }
-  })();
-
-  function toggleLoginMode() {
-    const mode = document.getElementById("loginModeSelect").value;
-    document.getElementById("presetUserGroup").classList.toggle("hidden", mode !== "preset");
-    document.getElementById("customUserGroup").classList.toggle("hidden", mode !== "custom");
   }
 
-  async function handleLogin() {
-    const mode = document.getElementById("loginModeSelect").value;
-    const code = document.getElementById("accessCodeInput").value.trim();
-    const errEl = document.getElementById("loginError");
-    errEl.classList.add("hidden");
-    if (mode === "preset") {
-      const key = document.getElementById("userSelect").value;
-      if (accessCodes[key] && code === accessCodes[key]) { currentSession = { key, ...PRESET_USERS[key] }; enterApp(); return; }
-      errEl.classList.remove("hidden"); return;
-    }
-    const uname = document.getElementById("customUsernameInput").value.trim().toLowerCase();
-    const u = managedUsers.find(x => (x.username || "").toLowerCase() === uname);
-    if (!u || u.active === false) { errEl.classList.remove("hidden"); return; }
-    if (await hashPasswordSHA256(code) === u.passwordHash) {
-      currentSession = { key: u.username, name: u.name, role: u.role || "auditor", permissions: u.permissions || {} };
-      enterApp();
-    } else errEl.classList.remove("hidden");
-  }
+  function handleLogout() { auth.signOut(); }
 
-  function enterApp() {
-    document.getElementById("loginView").classList.add("hidden");
-    document.getElementById("appView").classList.remove("hidden");
-    document.getElementById("userWelcome").textContent = "مرحباً: " + currentSession.name;
-    document.getElementById("roleBadge").textContent = "الدور: " + currentSession.role;
-    const p = currentSession.permissions || {};
-    document.querySelector(".perm-manage-users").classList.toggle("hidden", !p.canManageUsers);
-    document.querySelector(".perm-manage-semesters").classList.toggle("hidden", !p.canManageSemesters);
-    document.querySelector(".perm-export-excel").classList.toggle("hidden", !p.canExportExcel);
-    updateFilters(); renderTable();
-  }
-
-  function handleLogout() {
-    currentSession = null;
-    document.getElementById("accessCodeInput").value = "";
-    document.getElementById("appView").classList.add("hidden");
-    document.getElementById("loginView").classList.remove("hidden");
-  }
-
-  function openUsersModal() { renderManagedUsersList(); document.getElementById("usersModal").classList.remove("hidden"); }
-  function closeUsersModal() { document.getElementById("usersModal").classList.add("hidden"); }
-  function openSettingsModal() { document.getElementById("settingsModal").classList.remove("hidden"); }
-  function closeSettingsModal() { document.getElementById("settingsModal").classList.add("hidden"); }
-
-  async function saveManagedUser() {
-    const name = document.getElementById("newUserName").value.trim();
-    const username = document.getElementById("newUserId").value.trim().toLowerCase();
-    const pass = document.getElementById("newUserPass").value;
-    const role = document.getElementById("newUserRole").value;
-    if (!name || !username) { alert("يرجى إدخال الاسم واسم المستخدم."); return; }
-    const perms = {};
-    document.querySelectorAll("#newUserPerms input[type='checkbox']").forEach(cb => { perms[cb.dataset.perm] = cb.checked; });
-    const existing = managedUsers.find(u => u.username === username);
-    const passwordHash = pass ? await hashPasswordSHA256(pass) : (existing ? existing.passwordHash : await hashPasswordSHA256("123456"));
-    const payload = { name, username, role, active: true, permissions: perms, passwordHash, updatedAt: new Date().toISOString() };
-    if (isCloudEnabled && db) await db.collection("users").doc(username).set(payload, { merge: true });
-    document.getElementById("newUserPass").value = "";
-    alert("تم حفظ المستخدم وتحديث صلاحياته لايف.");
-  }
-
-  async function toggleUserActive(username, nextActive) { if (isCloudEnabled && db) await db.collection("users").doc(username).update({ active: nextActive }); }
-  async function deleteManagedUser(username) { if (isCloudEnabled && db && confirm("حذف الحساب " + username + "؟")) await db.collection("users").doc(username).delete(); }
-
-  function renderManagedUsersList() {
-    const box = document.getElementById("usersListBox");
-    if (!managedUsers.length) { box.innerHTML = '<p style="color:var(--muted);">لا توجد حسابات إضافية مضافة بعد.</p>'; return; }
-    box.innerHTML = managedUsers.map(u => `
-      <div class="user-row">
-        <div><strong>${escapeHtml(u.name || u.username)}</strong> <span style="color:var(--muted);">(${escapeHtml(u.username)} • ${escapeHtml(u.role || "auditor")})</span></div>
-        <div style="display:flex; gap:6px;">
-          <button class="btn btn-outline btn-sm" onclick="toggleUserActive('${escapeHtml(u.username)}', ${u.active === false})">${u.active === false ? 'تفعيل' : 'تعطيل'}</button>
-          <button class="btn btn-danger btn-sm" onclick="deleteManagedUser('${escapeHtml(u.username)}')">حذف</button>
-        </div>
-      </div>`).join("");
-  }
-
-  function updateFilters() {
-    const sel = document.getElementById("deptFilter"), cur = sel.value;
-    const depts = [...new Set(records.map(r => r.department).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ar"));
-    sel.innerHTML = '<option value="all">جميع الأقسام</option>' + depts.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
-    if (depts.includes(cur)) sel.value = cur;
-  }
-
-  async function updateRecord(id, patch) {
-    if (!currentSession?.permissions?.canAudit || !isCloudEnabled || !db || !id) return;
-    await db.collection("audit_records").doc(id).update({ ...patch, updatedAt: new Date().toISOString() });
-  }
-
-  function renderTable() {
-    const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-    const deptF = document.getElementById("deptFilter").value;
-    const statusF = document.getElementById("statusFilter").value;
-    document.getElementById("statTotal").textContent = records.length;
-    document.getElementById("statReady").textContent = records.filter(r => r.ready || r.audited).length;
-    document.getElementById("statAudited").textContent = records.filter(r => r.audited).length;
-    document.getElementById("statApproved").textContent = records.filter(r => r.approved).length;
-    const canAudit = Boolean(currentSession?.permissions?.canAudit);
-    const canApprove = Boolean(currentSession?.permissions?.canApproveGrades);
-    const tbody = document.getElementById("recordsBody");
-    const filtered = records.filter(r => {
-      if (deptF !== "all" && r.department !== deptF) return false;
-      if (statusF === "pending" && (r.ready || r.audited || r.approved)) return false;
-      if (statusF === "ready" && (!r.ready || r.audited)) return false;
-      if (statusF === "audited" && !r.audited) return false;
-      if (statusF === "approved" && !r.approved) return false;
-      if (q && !`${r.grade} ${r.course} ${r.section} ${r.department} ${r.teacher} ${r.auditor}`.toLowerCase().includes(q)) return false;
-      return true;
+  function startListeners() {
+    unsubFiles = db.collection("audit_files").orderBy("rowIndex", "asc").onSnapshot(snap => {
+      auditFiles = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      updateCourseFilter();
+      renderFilesTable();
+      renderAuditorsTable();
     });
-    tbody.innerHTML = filtered.map((r, i) => `
-      <tr>
-        <td>${i + 1}</td><td>${escapeHtml(r.grade || "-")}</td><td><strong>${escapeHtml(r.course || "-")}</strong></td>
-        <td>${escapeHtml(r.section || "-")}</td><td>${escapeHtml(r.department || "-")}</td><td>${escapeHtml(r.teacher || "-")}</td>
-        <td>${escapeHtml(r.auditor || "-")}</td>
-        <td><input type="checkbox" ${r.ready ? "checked" : ""} ${!canAudit ? "disabled" : ""} onchange="updateRecord('${r.id}', {ready: this.checked})" /></td>
-        <td><input type="checkbox" ${r.audited ? "checked" : ""} ${!canAudit ? "disabled" : ""} onchange="updateRecord('${r.id}', {audited: this.checked})" /></td>
-        <td>${escapeHtml(r.auditResult || (r.audited ? "بدون اخطاء" : "-"))}</td>
-        <td><input type="checkbox" ${r.approved ? "checked" : ""} ${!(canApprove && r.audited) ? "disabled" : ""} onchange="updateRecord('${r.id}', {approved: this.checked})" /></td>
-      </tr>`).join("");
+    unsubAuditors = db.collection("auditors").orderBy("orderIndex", "asc").onSnapshot(snap => {
+      auditors = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderFilesTable();
+      renderAuditorsTable();
+    });
   }
 
-  function handleExcelUpload(ev) {
+  function switchTab(tab) {
+    document.getElementById("filesTab").classList.toggle("hidden", tab !== "files");
+    document.getElementById("auditorsTab").classList.toggle("hidden", tab !== "auditors");
+    document.getElementById("tabFilesBtn").classList.toggle("active", tab === "files");
+    document.getElementById("tabAuditorsBtn").classList.toggle("active", tab === "auditors");
+  }
+
+  function openImportModal() { document.getElementById("importModal").classList.remove("hidden"); }
+  function closeImportModal() { document.getElementById("importModal").classList.add("hidden"); }
+
+  function handleFilesExcel(ev) {
     const file = ev.target.files[0]; if (!file) return;
     const reader = new FileReader();
     reader.onload = async (e) => {
       const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
-      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
-      const mapped = rows.filter(r => r["رمز المقرر"] && r["الشعبة"]).map((r, idx) => ({
-        index: idx, grade: String(r["المستوى"] || "").trim(), course: String(r["رمز المقرر"] || "").trim(),
-        section: String(r["الشعبة"] || "").trim(), department: String(r["قسم الملف"] || r["القسم"] || "").trim(),
-        teacher: String(r["مدرس المقرر"] || r["المعلمة"] || "").trim(), auditor: String(r["اسم المدققة"] || r["المدققة"] || "").trim(),
-        ready: false, audited: false, auditResult: "", approved: false
-      }));
-      if (isCloudEnabled && db) {
-        const batch = db.batch();
-        mapped.forEach((item, idx) => batch.set(db.collection("audit_records").doc("row_" + idx), item));
-        await batch.commit();
-      }
-      closeSettingsModal(); alert("تم استيراد " + mapped.length + " سجل ومزامنته لايف.");
+      const sheetName = wb.SheetNames.includes("كشف تسليم الدرجات") ? "كشف تسليم الدرجات" : wb.SheetNames[0];
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: "" });
+      const clean = rows.filter(r => String(r["رمز المقرر"] || "").trim() && String(r["الشعبة"] || "").trim());
+      const batch = db.batch();
+      clean.forEach((r, idx) => {
+        const docRef = db.collection("audit_files").doc("file_" + idx);
+        batch.set(docRef, {
+          rowIndex: idx,
+          courseName: String(r["اسم  المقرر"] || r["اسم المقرر"] || "").trim(),
+          courseCode: String(r["رمز المقرر"] || "").trim(),
+          section: String(r["الشعبة"] || "").trim(),
+          studentsCount: Number(r["عدد الطالبات"] || 0),
+          sampleSize: Number(r["حجم العينة"] || 0),
+          level: String(r["المستوى"] || "").trim(),
+          teacher: String(r["مدرس المقرر"] || "").trim(),
+          delivered: Boolean(r["التسليم"]),
+          auditor: String(r["اسم المدققة"] || "").trim(),
+          audited: Boolean(r["تم التدقيق"]),
+          status: String(r["حالة الملف"] || "").trim()
+        });
+      });
+      await batch.commit();
+      alert("تم استيراد " + clean.length + " ملف بنجاح.");
     };
     reader.readAsArrayBuffer(file);
   }
 
-  function exportExcel() {
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(records), "التدقيق");
-    XLSX.writeFile(wb, "ItqanHub_Export.xlsx");
+  function handleAuditorsExcel(ev) {
+    const file = ev.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+      const sheetName = wb.SheetNames.includes("المدققات والانصبة") ? "المدققات والانصبة" : wb.SheetNames[0];
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: "" });
+      const clean = rows.filter(r => String(r["الاسم الرباعي"] || "").trim());
+      const batch = db.batch();
+      clean.forEach((r, idx) => {
+        const docRef = db.collection("auditors").doc("auditor_" + idx);
+        batch.set(docRef, {
+          orderIndex: idx,
+          name: String(r["الاسم الرباعي"] || "").trim(),
+          department: String(r["القسم"] || "").trim(),
+          jobTitle: String(r["المسمى الوظيفي"] || "").trim(),
+          phone: String(r["الهاتف"] || "").trim(),
+          quota: Number(r["النصاب"] || 0)
+        });
+      });
+      await batch.commit();
+      alert("تم استيراد " + clean.length + " مدققة بنجاح.");
+    };
+    reader.readAsArrayBuffer(file);
   }
 
-  function escapeHtml(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+  function updateCourseFilter() {
+    const sel = document.getElementById("courseFilter");
+    const cur = sel.value;
+    const codes = [...new Set(auditFiles.map(f => f.courseCode).filter(Boolean))];
+    sel.innerHTML = '<option value="all">جميع المقررات</option>' + codes.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+    if (codes.includes(cur)) sel.value = cur;
+  }
+
+  async function updateFileField(id, patch) {
+    await db.collection("audit_files").doc(id).update(patch);
+  }
+
+  function renderFilesTable() {
+    const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+    const courseF = document.getElementById("courseFilter").value;
+    const assignF = document.getElementById("assignFilter").value;
+
+    document.getElementById("statTotal").textContent = auditFiles.length;
+    document.getElementById("statUnassigned").textContent = auditFiles.filter(f => !f.auditor).length;
+    document.getElementById("statDelivered").textContent = auditFiles.filter(f => f.delivered).length;
+    document.getElementById("statAudited").textContent = auditFiles.filter(f => f.audited).length;
+
+    const auditorNames = auditors.map(a => a.name);
+    const filtered = auditFiles.filter(f => {
+      if (courseF !== "all" && f.courseCode !== courseF) return false;
+      if (assignF === "unassigned" && f.auditor) return false;
+      if (assignF === "assigned" && !f.auditor) return false;
+      if (q && !`${f.courseName} ${f.courseCode} ${f.section} ${f.teacher} ${f.auditor}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    document.getElementById("filesBody").innerHTML = filtered.map((f, i) => {
+      const opts = ['<option value="">— اختر المدققة —</option>']
+        .concat(auditorNames.map(n => `<option value="${esc(n)}" ${f.auditor === n ? "selected" : ""}>${esc(n)}</option>`))
+        .join("");
+      return `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${esc(f.courseName)}</td>
+          <td><strong>${esc(f.courseCode)}</strong></td>
+          <td>${esc(f.section)}</td>
+          <td>${f.studentsCount ?? 0}</td>
+          <td>${f.sampleSize ?? 0}</td>
+          <td>${esc(f.level)}</td>
+          <td>${esc(f.teacher)}</td>
+          <td><input type="checkbox" ${f.delivered ? "checked" : ""} onchange="updateFileField('${f.id}', {delivered:this.checked})" /></td>
+          <td><select onchange="updateFileField('${f.id}', {auditor:this.value})">${opts}</select></td>
+          <td><input type="checkbox" ${f.audited ? "checked" : ""} onchange="updateFileField('${f.id}', {audited:this.checked})" /></td>
+          <td>${esc(f.status || "-")}</td>
+        </tr>`;
+    }).join("");
+  }
+
+  function renderAuditorsTable() {
+    document.getElementById("auditorsBody").innerHTML = auditors.map((a, i) => {
+      const assigned = auditFiles.filter(f => f.auditor === a.name);
+      const sampleSum = assigned.reduce((sum, f) => sum + Number(f.sampleSize || 0), 0);
+      return `
+        <tr>
+          <td>${i + 1}</td>
+          <td><strong>${esc(a.name)}</strong></td>
+          <td>${esc(a.department)}</td>
+          <td>${esc(a.jobTitle)}</td>
+          <td>${esc(a.phone)}</td>
+          <td>${a.quota ?? 0}</td>
+          <td>${assigned.length}</td>
+          <td>${sampleSum}</td>
+        </tr>`;
+    }).join("");
+  }
+
+  function exportExcel() {
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(auditFiles), "كشف تسليم الدرجات");
+    XLSX.writeFile(wb, "ItqanHub_Audit_Export.xlsx");
+  }
+
+  function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
 </script>
 </body>
 </html>
