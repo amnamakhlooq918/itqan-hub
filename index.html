@@ -15,51 +15,61 @@
       --text: #1a202c; --muted: #64748b; --border: #dce3ec; --radius: 12px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
-    body { background: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 40px; }
-    header { background: linear-gradient(135deg, var(--primary), #2c5282); color: #fff; padding: 16px 20px; }
-    .header-inner { max-width: 1520px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    body { background: var(--bg); color: var(--text); line-height: 1.55; padding-bottom: 48px; }
+    header { background: linear-gradient(135deg, var(--primary), #2c5282); color: #fff; padding: 15px 20px; }
+    .header-inner { max-width: 1620px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
     .sync-badge { display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; background: rgba(255,255,255,0.16); }
     .sync-dot { width: 9px; height: 9px; border-radius: 50%; background: #48bb78; }
     .sync-dot.local { background: #ecc94b; }
-    .container { max-width: 1520px; margin: 18px auto; padding: 0 14px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; }
+    .container { max-width: 1620px; margin: 16px auto; padding: 0 14px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
     .login-box { max-width: 450px; margin: 40px auto; }
-    .form-group { margin-bottom: 14px; }
-    label { display: block; font-weight: 700; margin-bottom: 5px; font-size: 0.9rem; }
-    input, select { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.92rem; background: #fff; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 13px; border: none; border-radius: 8px; font-size: 0.84rem; font-weight: 700; cursor: pointer; }
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-weight: 700; margin-bottom: 4px; font-size: 0.88rem; }
+    input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.88rem; background: #fff; }
+    textarea { min-height: 84px; resize: vertical; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 12px; border: none; border-radius: 8px; font-size: 0.82rem; font-weight: 700; cursor: pointer; text-decoration: none; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-accent { background: var(--accent); color: #fff; }
     .btn-success { background: var(--success); color: #fff; }
     .btn-warning { background: var(--warning); color: #fff; }
-    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--border); }
     .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--border); }
     .btn-block { width: 100%; }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .toolbar-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; }
-    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 13px 15px; }
-    .stat-card .value { font-size: 1.55rem; font-weight: 800; color: var(--primary); }
-    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 12px; }
-    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
-    table { width: 100%; border-collapse: collapse; min-width: 1240px; background: #fff; }
-    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: right; font-size: 0.84rem; }
-    th { background: var(--primary-light); color: var(--primary); font-weight: 800; white-space: nowrap; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
-    .tab-btn { padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border); background: #fff; font-weight: 700; cursor: pointer; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .toolbar-group { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+    .stat-card .value { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .tab-btn { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: #fff; font-weight: 700; cursor: pointer; font-size: 0.85rem; }
     .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 9px; margin-bottom: 10px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; min-width: 1580px; background: #fff; }
+    th, td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: right; font-size: 0.8rem; vertical-align: middle; }
+    th { background: var(--primary-light); color: var(--primary); font-weight: 800; white-space: nowrap; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+    .pill-ok { background: #e6fffa; color: #234e52; }
+    .pill-warn { background: #fefcbf; color: #744210; }
+    .pill-err { background: #fff5f5; color: #9b2c2c; }
+    .pill-done { background: #ebf8ff; color: #2c5282; }
     .hidden { display: none !important; }
-    .error-msg { color: var(--danger); font-size: 0.88rem; font-weight: 700; margin-top: 8px; }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 14px; }
-    .modal-card { background: #fff; border-radius: var(--radius); max-width: 680px; width: 100%; padding: 20px; max-height: 92vh; overflow-y: auto; }
-    .import-box { border: 1px dashed var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; background: var(--bg); }
-    .print-only { display: none; }
+    .error-msg { color: var(--danger); font-size: 0.86rem; font-weight: 700; margin-top: 8px; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.58); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 14px; }
+    .modal-card { background: #fff; border-radius: var(--radius); max-width: 720px; width: 100%; padding: 20px; max-height: 92vh; overflow-y: auto; }
+    .import-box { border: 1px dashed var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; background: var(--bg); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+    .msg-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px; white-space: pre-wrap; font-size: 0.86rem; margin-top: 8px; }
+    .print-header, .print-footer { display: none; }
     @media print {
       body { background: #fff; padding: 0; }
       header, .toolbar, .tabs, .filters, .no-print, .modal-backdrop { display: none !important; }
-      .print-only { display: block; margin-bottom: 14px; }
+      .print-header { display: block; border-bottom: 2px solid var(--primary); padding-bottom: 8px; margin-bottom: 12px; }
+      .print-footer { display: block; border-top: 1px solid var(--border); padding-top: 8px; margin-top: 14px; font-size: 0.8rem; color: var(--muted); }
       .card { border: none; box-shadow: none; padding: 0; }
-      table { min-width: 100%; font-size: 0.75rem; }
+      table { min-width: 100%; font-size: 0.72rem; }
     }
   </style>
 </head>
@@ -67,8 +77,8 @@
 <header>
   <div class="header-inner">
     <div>
-      <h1>نظام متابعة التدقيق الداخلي </h1>
-      <p>Itqan Hub — إدارة الفصول والأرشفة والاستيراد والمزامنة الحية</p>
+      <h1>نظام متابعة التدقيق الداخلي للاختبارات</h1>
+      <p>Itqan Hub — إدارة الفصول، التوزيع الذكي، التقارير، الواتسب، والتقرير الختامي</p>
     </div>
     <div class="sync-badge">
       <span class="sync-dot local" id="syncDot"></span>
@@ -78,10 +88,10 @@
 </header>
 
 <div class="container">
-  <!-- Auth Login -->
+  <!-- Login -->
   <div id="loginView" class="card login-box">
     <h2 style="color:var(--primary); margin-bottom:6px;">تسجيل الدخول</h2>
-    <p style="color:var(--muted); font-size:0.88rem; margin-bottom:14px;">أدخلي البريد الإلكتروني وكلمة المرور المسجلة في Firebase Authentication.</p>
+    <p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">أدخلي البريد الإلكتروني وكلمة المرور المسجلة في Firebase Authentication.</p>
     <div class="form-group">
       <label for="emailInput">البريد الإلكتروني</label>
       <input type="email" id="emailInput" placeholder="name@example.com" />
@@ -91,58 +101,68 @@
       <input type="password" id="passwordInput" onkeydown="if(event.key==='Enter') handleEmailLogin()" />
     </div>
     <button class="btn btn-primary btn-block" onclick="handleEmailLogin()">دخول</button>
-    <div id="loginError" class="error-msg hidden">بيانات الدخول غير صحيحة.</div>
+    <div id="loginError" class="error-msg hidden">تعذر تسجيل الدخول. تأكدي من البيانات أو من أن الحساب مفعّل.</div>
   </div>
 
   <!-- App -->
   <div id="appView" class="hidden">
-    <div class="print-only">
-      <h2 id="printTitle">أرشيف نظام التدقيق الداخلي — Itqan Hub</h2>
-      <p id="printMeta"></p>
-    </div>
+    <div class="print-header" id="printHeaderBox"></div>
 
     <div class="toolbar">
       <div class="toolbar-group">
         <span id="userWelcome" style="font-weight:800; color:var(--primary);"></span>
-        <span id="termLabelBadge" style="background:var(--primary-light); color:var(--primary); padding:4px 10px; border-radius:999px; font-size:0.8rem; font-weight:700;">الفصل الحالي: غير محدد</span>
+        <span id="userRoleBadge" class="pill pill-done">الدور: —</span>
+        <span id="termLabelBadge" class="pill pill-ok">الفصل: غير محدد</span>
       </div>
-      <div class="toolbar-group">
+      <div class="toolbar-group no-print">
+        <button class="btn btn-primary" id="smartAssignBtn" onclick="smartAssignAuditors()">توزيع مبدئي ذكي</button>
         <button class="btn btn-accent" onclick="openModal('archiveModal')">أرشفة الفصل</button>
-        <button class="btn btn-success" onclick="openModal('newTermModal')">استيراد فصل جديد</button>
-        <button class="btn btn-warning" onclick="openModal('flushModal')">تصفير قاعدة البيانات</button>
+        <button class="btn btn-success" id="importTermBtn" onclick="openModal('newTermModal')">استيراد فصل جديد</button>
+        <button class="btn btn-warning" id="flushBtn" onclick="openModal('flushModal')">تصفير قاعدة البيانات</button>
         <button class="btn btn-danger" onclick="handleLogout()">خروج</button>
       </div>
     </div>
 
     <div class="stats-grid">
       <div class="stat-card"><div>إجمالي الملفات</div><div class="value" id="statTotal">0</div></div>
-      <div class="stat-card"><div>غير موزعة (بدون مدققة)</div><div class="value" id="statUnassigned" style="color:var(--warning);">0</div></div>
-      <div class="stat-card"><div>تم التسليم</div><div class="value" id="statDelivered" style="color:var(--accent);">0</div></div>
-      <div class="stat-card"><div>تم التدقيق</div><div class="value" id="statAudited" style="color:var(--success);">0</div></div>
+      <div class="stat-card"><div>غير موزعة</div><div class="value" id="statUnassigned" style="color:var(--warning);">0</div></div>
+      <div class="stat-card"><div>جاهز للتدقيق</div><div class="value" id="statReadyAudit" style="color:var(--accent);">0</div></div>
+      <div class="stat-card"><div>جاهز للاعتماد</div><div class="value" id="statReadyApprove" style="color:var(--success);">0</div></div>
+      <div class="stat-card"><div>نواقص / أخطاء</div><div class="value" id="statIssues" style="color:var(--danger);">0</div></div>
+      <div class="stat-card"><div>تم الاعتماد</div><div class="value" id="statApproved" style="color:var(--primary);">0</div></div>
     </div>
 
-    <div class="tabs">
-      <button class="tab-btn active" id="tabFilesBtn" onclick="switchTab('files')">كشوف تسليم الملفات</button>
-      <button class="tab-btn" id="tabAuditorsBtn" onclick="switchTab('auditors')">المدققات والأنصبة</button>
+    <div class="tabs no-print">
+      <button class="tab-btn active" id="tab-files" onclick="switchTab('files')">كشوف التسليم والتدقيق</button>
+      <button class="tab-btn" id="tab-auditors" onclick="switchTab('auditors')">المدققات والأنصبة</button>
+      <button class="tab-btn" id="tab-reports" onclick="switchTab('reports')">التقارير (يومي / تدقيق / اعتماد)</button>
+      <button class="tab-btn" id="tab-whatsapp" onclick="switchTab('whatsapp')">رسائل الواتسب</button>
+      <button class="tab-btn" id="tab-final" onclick="switchTab('final')">التقرير الختامي</button>
+      <button class="tab-btn" id="tab-users" onclick="switchTab('users')">إدارة المستخدمين والصلاحيات</button>
     </div>
 
-    <div id="filesTab" class="card">
-      <div class="filters">
+    <!-- 1. Files Tab -->
+    <div id="view-files" class="card">
+      <div class="filters no-print">
         <input type="text" id="searchInput" placeholder="بحث بالمقرر، الشعبة، المعلمة، المدققة..." oninput="renderFilesTable()" />
         <select id="courseFilter" onchange="renderFilesTable()"><option value="all">جميع المقررات</option></select>
-        <select id="assignFilter" onchange="renderFilesTable()">
-          <option value="all">الكل</option>
+        <select id="stageFilter" onchange="renderFilesTable()">
+          <option value="all">جميع الحالات</option>
           <option value="unassigned">بدون مدققة</option>
-          <option value="assigned">موزعة</option>
+          <option value="ready_audit">جاهز للتدقيق</option>
+          <option value="issues">نواقص / أخطاء</option>
+          <option value="ready_approve">جاهز للاعتماد</option>
+          <option value="approved">تم الاعتماد</option>
         </select>
       </div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>#</th><th>اسم المقرر</th><th>رمز المقرر</th><th>الشعبة</th>
-              <th>عدد الطالبات</th><th>حجم العينة</th><th>المستوى</th><th>مدرس المقرر</th>
-              <th>التسليم</th><th>اسم المدققة</th><th>تم التدقيق</th><th>حالة الملف</th>
+              <th>#</th><th>المقرر</th><th>الرمز</th><th>الشعبة</th><th>القسم</th><th>العينة</th>
+              <th>التسليم</th><th>تاريخ التسليم</th><th>المدققة (بدون نفس القسم)</th>
+              <th>تم التدقيق</th><th>تاريخ التدقيق</th><th>حالة الملف</th><th>تفاصيل النقص/الخطأ</th>
+              <th>تم التصحيح/الاستكمال</th><th>اعتماد الملف</th><th>تاريخ الاعتماد</th>
             </tr>
           </thead>
           <tbody id="filesBody"></tbody>
@@ -150,76 +170,185 @@
       </div>
     </div>
 
-    <div id="auditorsTab" class="card hidden">
+    <!-- 2. Auditors Tab -->
+    <div id="view-auditors" class="card hidden">
       <div class="table-wrap">
-        <table>
+        <table style="min-width:1050px;">
           <thead>
             <tr>
-              <th>#</th><th>الاسم الرباعي</th><th>القسم</th><th>المسمى الوظيفي</th>
-              <th>الهاتف</th><th>النصاب</th><th>عدد الملفات</th><th>مجموع حجم العينة</th>
+              <th>#</th><th>الاسم الرباعي</th><th>القسم</th><th>المسمى</th><th>الهاتف</th>
+              <th>النصاب</th><th>الملفات المسندة</th><th>مجموع العينة</th><th>الحالة</th>
             </tr>
           </thead>
           <tbody id="auditorsBody"></tbody>
         </table>
       </div>
     </div>
+
+    <!-- 3. Reports Tab -->
+    <div id="view-reports" class="card hidden">
+      <div class="toolbar no-print">
+        <div class="toolbar-group">
+          <select id="reportType" onchange="renderReports()" style="width:auto;">
+            <option value="daily">التقرير اليومي (تسليم / تدقيق / اعتماد اليوم)</option>
+            <option value="ready_audit">المقررات الجاهزة للتدقيق</option>
+            <option value="ready_approve">المقررات الجاهزة للاعتماد</option>
+            <option value="issues">المقررات بنواقص أو أخطاء</option>
+          </select>
+          <input type="date" id="reportDate" onchange="renderReports()" style="width:auto;" />
+        </div>
+        <div class="toolbar-group">
+          <button class="btn btn-success" onclick="exportReportExcel()">تصدير التقرير Excel</button>
+          <button class="btn btn-accent" onclick="window.print()">طباعة / حفظ PDF</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table style="min-width:1100px;">
+          <thead>
+            <tr>
+              <th>#</th><th>المقرر</th><th>الرمز</th><th>الشعبة</th><th>القسم</th><th>المدرس</th>
+              <th>المدققة</th><th>حالة الملف</th><th>تاريخ التسليم</th><th>تاريخ التدقيق</th><th>تاريخ الاعتماد</th>
+            </tr>
+          </thead>
+          <tbody id="reportBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 4. WhatsApp Tab -->
+    <div id="view-whatsapp" class="card hidden">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <button class="btn btn-accent" onclick="buildWhatsApp('ready_audit')">رسالة: مقررات جاهزة للتدقيق</button>
+          <button class="btn btn-success" onclick="buildWhatsApp('ready_approve')">رسالة: مقررات جاهزة للاعتماد</button>
+          <button class="btn btn-danger" onclick="buildWhatsApp('issues')">رسالة: مقررات بنواقص أو أخطاء</button>
+        </div>
+        <div class="toolbar-group">
+          <button class="btn btn-primary" onclick="copyWhatsApp()">نسخ الرسالة</button>
+          <a class="btn btn-outline" id="waShareLink" target="_blank" rel="noopener">فتح واتسب</a>
+        </div>
+      </div>
+      <div class="msg-box" id="waText">اختاري نوع الرسالة من الأزرار بالأعلى لتوليد نص الواتسب تلقائياً.</div>
+    </div>
+
+    <!-- 5. Final Report Tab -->
+    <div id="view-final" class="card hidden">
+      <h3 style="color:var(--primary); margin-bottom:10px;">إعداد التقرير الختامي</h3>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>الهيدر (Header)</label>
+          <input type="text" id="finalHeader" placeholder="مثال: مملكة البحرين — وزارة التربية والتعليم — مدرسة الوفاء الثانوية" />
+        </div>
+        <div class="form-group">
+          <label>الفوتر (Footer)</label>
+          <input type="text" id="finalFooter" placeholder="مثال: لجنة التدقيق الداخلي — جميع الحقوق محفوظة" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>الملاحظات العامة (متاح لجميع أصحاب الصلاحية طوال فترة التدقيق)</label>
+          <textarea id="finalNotes" oninput="saveFinalDraftDebounced()"></textarea>
+        </div>
+        <div class="form-group">
+          <label>أسباب الأخطاء والنواقص</label>
+          <textarea id="finalCauses" oninput="saveFinalDraftDebounced()"></textarea>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>التوصيات الختامية</label>
+        <textarea id="finalRecommendations" oninput="saveFinalDraftDebounced()"></textarea>
+      </div>
+      <div class="form-group">
+        <label><input type="checkbox" id="attachFinalFiles" checked style="width:auto; margin-left:6px;" /> إرفاق قائمة الملفات النهائية بالمعلمات والمدققات ضمن التقرير</label>
+      </div>
+      <div id="finalLockNotice" class="error-msg" style="margin-bottom:10px;"></div>
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <button class="btn btn-outline" onclick="saveFinalDraft(true)">حفظ المسودة الآن</button>
+          <button class="btn btn-primary" id="btnGenWord" disabled onclick="generateFinalReport('word')">إنشاء وتصدير التقرير الختامي (Word)</button>
+          <button class="btn btn-accent" id="btnGenPdf" disabled onclick="generateFinalReport('pdf')">إنشاء وتصدير التقرير الختامي (PDF)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. Users & Roles Tab -->
+    <div id="view-users" class="card hidden">
+      <h3 style="color:var(--primary); margin-bottom:8px;">إدارة المستخدمين والصلاحيات من الموقع</h3>
+      <p style="color:var(--muted); font-size:0.84rem; margin-bottom:12px;">
+        إضافة، إيقاف، أو حذف صلاحية المستخدم يتم فوراً من هنا (عبر <code>users_roles</code>). ملاحظة: حذف الحساب نهائياً من خادم Firebase Auth يتطلب صلاحية سيرفر/Console، لكن إيقاف صلاحيته هنا يمنعه فوراً من النظام.
+      </p>
+      <div class="grid-2" style="margin-bottom:12px;">
+        <input type="email" id="newUserEmail" placeholder="البريد الإلكتروني (جيميل أو الوزارة)" />
+        <select id="newUserRole">
+          <option value="super_admin">Super Admin</option>
+          <option value="coordinator">منسق اللجنة (Coordinator)</option>
+          <option value="principal">المديرة (Principal)</option>
+          <option value="assistant_principal">المديرة المساعدة (Assistant Principal)</option>
+        </select>
+      </div>
+      <button class="btn btn-success" style="margin-bottom:14px;" onclick="addRoleUser()">إضافة / تفعيل المستخدم</button>
+      <div class="table-wrap">
+        <table style="min-width:750px;">
+          <thead>
+            <tr><th>البريد الإلكتروني</th><th>الدور</th><th>الحالة</th><th>إجراءات</th></tr>
+          </thead>
+          <tbody id="usersBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="print-footer" id="printFooterBox"></div>
   </div>
 </div>
 
-<!-- 1. Archive Modal (Excel ONLY or PDF ONLY) -->
+<!-- Archive Modal -->
 <div id="archiveModal" class="modal-backdrop hidden">
   <div class="modal-card">
     <h3 style="color:var(--primary); margin-bottom:10px;">أرشفة الفصل الحالي</h3>
     <div class="form-group">
-      <label for="archiveTermName">اسم الفصل للأرشفة</label>
-      <input type="text" id="archiveTermName" placeholder="مثال: الفصل الأول 2026-2027" />
+      <label for="archiveTermName">اسم الفصل</label>
+      <input type="text" id="archiveTermName" />
     </div>
-    <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+    <div class="toolbar-group" style="margin-bottom:12px;">
       <button class="btn btn-success" onclick="exportArchiveExcel()">تصدير Excel فقط (.xlsx)</button>
       <button class="btn btn-accent" onclick="exportArchivePDF()">تصدير PDF فقط (طباعة/حفظ)</button>
     </div>
-    <div style="display:flex; justify-content:flex-end;">
-      <button class="btn btn-outline" onclick="closeModal('archiveModal')">إغلاق</button>
-    </div>
+    <button class="btn btn-outline" onclick="closeModal('archiveModal')">إغلاق</button>
   </div>
 </div>
 
-<!-- 2. Import New Term Modal -->
+<!-- New Term Modal -->
 <div id="newTermModal" class="modal-backdrop hidden">
   <div class="modal-card">
     <h3 style="color:var(--primary); margin-bottom:10px;">استيراد فصل جديد</h3>
-    <p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">يُفضّل أخذ نسخة أرشيف للفصل الحالي أولاً. سيتم استبدال البيانات القديمة وإزالة أي صفوف زائدة.</p>
     <div class="form-group">
       <label for="newTermName">اسم الفصل الجديد</label>
       <input type="text" id="newTermName" placeholder="مثال: الفصل الثاني 2026-2027" />
     </div>
     <div class="import-box">
-      <label>1. كشوف تسليم الدرجات (إلزامي — يقبل عمود المدققة فارغاً)</label>
+      <label>1. كشوف تسليم الدرجات (إلزامي)</label>
       <input type="file" id="newFilesInput" accept=".xlsx,.xls,.csv" />
     </div>
     <div class="import-box">
-      <label>2. أسماء المدققات والأنصبة (إلزامي لتحديث أنصبة الفصل الجديد)</label>
+      <label>2. المدققات والأنصبة (إلزامي — يتغير كل فصل)</label>
       <input type="file" id="newAuditorsInput" accept=".xlsx,.xls,.csv" />
     </div>
-    <div style="display:flex; justify-content:flex-end; gap:8px;">
+    <div class="toolbar-group" style="justify-content:flex-end;">
       <button class="btn btn-outline" onclick="closeModal('newTermModal')">إلغاء</button>
-      <button class="btn btn-success" onclick="executeNewTermImport()">بدء الاستيراد والاستبدال</button>
+      <button class="btn btn-success" onclick="executeNewTermImport()">استيراد واستبدال</button>
     </div>
   </div>
 </div>
 
-<!-- 3. Flush Database Modal (Double Confirmation) -->
+<!-- Flush Modal -->
 <div id="flushModal" class="modal-backdrop hidden">
   <div class="modal-card">
-    <h3 style="color:var(--danger); margin-bottom:10px;">تصفير قاعدة البيانات بالكامل</h3>
-    <p style="color:var(--text); font-size:0.88rem; margin-bottom:12px;">سيتم حذف جميع مستندات <strong>audit_files</strong> و<strong>auditors</strong> من Firestore نهائياً. لا يمكن التراجع بعد التنفيذ.</p>
-    <div class="form-group">
-      <label for="flushConfirmInput">اكتبي كلمة <strong>RESET</strong> للتأكيد:</label>
-      <input type="text" id="flushConfirmInput" placeholder="RESET" />
-    </div>
-    <div style="display:flex; justify-content:flex-end; gap:8px;">
+    <h3 style="color:var(--danger); margin-bottom:8px;">تصفير قاعدة البيانات</h3>
+    <p style="font-size:0.86rem; margin-bottom:10px;">اكتبي <strong>RESET</strong> لتأكيد حذف سجلات الفصل الحالي من Firestore.</p>
+    <input type="text" id="flushConfirmInput" placeholder="RESET" style="margin-bottom:12px;" />
+    <div class="toolbar-group" style="justify-content:flex-end;">
       <button class="btn btn-outline" onclick="closeModal('flushModal')">إلغاء</button>
-      <button class="btn btn-danger" onclick="executeFlushDatabase()">تأكيد التصفير النهائي</button>
+      <button class="btn btn-danger" onclick="executeFlushDatabase()">تأكيد التصفير</button>
     </div>
   </div>
 </div>
@@ -229,41 +358,79 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
   const firebaseConfig = {
-   apiKey: "AIzaSyD6gBkzr_EVNqWr9tUiifg7YMthA1HiYJ0",
-  authDomain: "itqan-hub.firebaseapp.com",
-  projectId: "itqan-hub",
-  storageBucket: "itqan-hub.firebasestorage.app",
-  messagingSenderId: "208924840502",
-  appId: "1:208924840502:web:3f8b39f6ed281a8c7a7e97",
-  measurementId: "G-RECFTW7R6H"
+    apiKey: "AIzaSyD6gBkzr_EVNqWr9tUlifg7YMthA1HiYJO",
+    authDomain: "itqan-hub.firebaseapp.com",
+    projectId: "itqan-hub",
+    storageBucket: "itqan-hub.firebasestorage.app",
+    messagingSenderId: "208924840502",
+    appId: "1:208924840502:web:3f8b39f6ed281a8c7a7e97",
+    measurementId: "G-RECFTW7R6H"
   };
-
   firebase.initializeApp(firebaseConfig);
   const auth = firebase.auth();
   const db = firebase.firestore();
 
+  const SUPER_ADMIN_EMAIL = "amnamakhlooq.918@gmail.com";
+  let currentUser = null;
+  let currentRole = "coordinator";
+  let roleActive = true;
   let auditFiles = [];
   let auditors = [];
-  let currentTermName = "";
-  let unsubFiles = null, unsubAuditors = null, unsubMeta = null;
+  let roleUsers = [];
+  let currentTermName = "غير محدد";
+  let draftTimer = null;
+  let unsubs = [];
 
-  auth.onAuthStateChanged(user => {
-    if (user) {
-      document.getElementById("loginView").classList.add("hidden");
-      document.getElementById("appView").classList.remove("hidden");
-      document.getElementById("userWelcome").textContent = user.email;
-      document.getElementById("syncDot").classList.remove("local");
-      document.getElementById("syncText").textContent = "متصل بالمزامنة الحية";
-      startListeners();
-    } else {
+  const todayISO = () => new Date().toISOString().slice(0, 10);
+  document.getElementById("reportDate").value = todayISO();
+
+  auth.onAuthStateChanged(async (user) => {
+    unsubs.forEach(fn => fn && fn());
+    unsubs = [];
+    if (!user) {
+      currentUser = null;
       document.getElementById("appView").classList.add("hidden");
       document.getElementById("loginView").classList.remove("hidden");
       document.getElementById("syncDot").classList.add("local");
       document.getElementById("syncText").textContent = "غير مسجل الدخول";
-      if (unsubFiles) unsubFiles();
-      if (unsubAuditors) unsubAuditors();
-      if (unsubMeta) unsubMeta();
+      return;
     }
+    currentUser = user;
+    const emailKey = user.email.toLowerCase();
+    const roleDocRef = db.collection("users_roles").doc(encodeURIComponent(emailKey));
+    const snap = await roleDocRef.get();
+    if (!snap.exists && emailKey === SUPER_ADMIN_EMAIL.toLowerCase()) {
+      await roleDocRef.set({ email: emailKey, role: "super_admin", status: "active" });
+      currentRole = "super_admin";
+      roleActive = true;
+    } else if (snap.exists) {
+      const d = snap.data();
+      currentRole = d.role || "coordinator";
+      roleActive = d.status !== "disabled";
+    } else {
+      currentRole = "disabled";
+      roleActive = false;
+    }
+
+    if (!roleActive) {
+      alert("تم إيقاف صلاحية هذا الحساب من إدارة النظام.");
+      await auth.signOut();
+      return;
+    }
+
+    document.getElementById("loginView").classList.add("hidden");
+    document.getElementById("appView").classList.remove("hidden");
+    document.getElementById("userWelcome").textContent = user.email;
+    document.getElementById("userRoleBadge").textContent = "الدور: " + currentRole;
+    document.getElementById("syncDot").classList.remove("local");
+    document.getElementById("syncText").textContent = "متصل بالمزامنة الحية";
+
+    const isSuper = currentRole === "super_admin";
+    document.getElementById("tab-users").classList.toggle("hidden", !isSuper);
+    document.getElementById("flushBtn").disabled = !isSuper;
+    document.getElementById("importTermBtn").disabled = !isSuper;
+
+    startListeners();
   });
 
   async function handleEmailLogin() {
@@ -272,48 +439,404 @@
     const err = document.getElementById("loginError");
     err.classList.add("hidden");
     try { await auth.signInWithEmailAndPassword(email, pass); }
-    catch (e) { err.classList.remove("hidden"); }
+    catch (e) { err.textContent = e.code || "بيانات الدخول غير صحيحة."; err.classList.remove("hidden"); }
   }
   function handleLogout() { auth.signOut(); }
 
   function startListeners() {
-    unsubMeta = db.collection("system_meta").doc("current_term").onSnapshot(doc => {
+    unsubs.push(db.collection("system_meta").doc("current_term").onSnapshot(doc => {
       currentTermName = (doc.exists && doc.data().name) ? doc.data().name : "غير محدد";
-      document.getElementById("termLabelBadge").textContent = "الفصل الحالي: " + currentTermName;
-      document.getElementById("archiveTermName").value = currentTermName === "غير محدد" ? "" : currentTermName;
-    });
-    unsubFiles = db.collection("audit_files").orderBy("rowIndex", "asc").onSnapshot(snap => {
+      document.getElementById("termLabelBadge").textContent = "الفصل: " + currentTermName;
+      document.getElementById("archiveTermName").value = currentTermName;
+    }));
+    unsubs.push(db.collection("audit_files").orderBy("rowIndex", "asc").onSnapshot(snap => {
       auditFiles = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       updateCourseFilter();
-      renderFilesTable();
-      renderAuditorsTable();
-    });
-    unsubAuditors = db.collection("auditors").orderBy("orderIndex", "asc").onSnapshot(snap => {
+      renderAll();
+    }));
+    unsubs.push(db.collection("auditors").orderBy("orderIndex", "asc").onSnapshot(snap => {
       auditors = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      renderFilesTable();
-      renderAuditorsTable();
-    });
+      renderAll();
+    }));
+    unsubs.push(db.collection("final_report").doc("draft").onSnapshot(doc => {
+      if (!doc.exists) return;
+      const d = doc.data();
+      if (document.activeElement.id !== "finalHeader") document.getElementById("finalHeader").value = d.header || "";
+      if (document.activeElement.id !== "finalFooter") document.getElementById("finalFooter").value = d.footer || "";
+      if (document.activeElement.id !== "finalNotes") document.getElementById("finalNotes").value = d.notes || "";
+      if (document.activeElement.id !== "finalCauses") document.getElementById("finalCauses").value = d.causes || "";
+      if (document.activeElement.id !== "finalRecommendations") document.getElementById("finalRecommendations").value = d.recommendations || "";
+    }));
+    if (currentRole === "super_admin") {
+      unsubs.push(db.collection("users_roles").onSnapshot(snap => {
+        roleUsers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderUsersTable();
+      }));
+    }
   }
 
+  function switchTab(tab) {
+    ["files","auditors","reports","whatsapp","final","users"].forEach(t => {
+      document.getElementById("view-" + t).classList.toggle("hidden", t !== tab);
+      document.getElementById("tab-" + t).classList.toggle("active", t === tab);
+    });
+  }
   function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
   function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
 
-  function switchTab(tab) {
-    document.getElementById("filesTab").classList.toggle("hidden", tab !== "files");
-    document.getElementById("auditorsTab").classList.toggle("hidden", tab !== "auditors");
-    document.getElementById("tabFilesBtn").classList.toggle("active", tab === "files");
-    document.getElementById("tabAuditorsBtn").classList.toggle("active", tab === "auditors");
+  function inferDepartment(courseCode, courseName, explicitDept) {
+    if (explicitDept) return String(explicitDept).trim();
+    const s = `${courseCode} ${courseName}`.toLowerCase();
+    if (s.includes("ريض") || s.includes("math")) return "الرياضيات";
+    if (s.includes("bus") || s.includes("cpd") || s.includes("قصد") || s.includes("تام") || s.includes("تج")) return "العلوم التجارية";
+    if (s.includes("عرب") || s.includes("لغة")) return "اللغة العربية";
+    if (s.includes("انج") || s.includes("eng")) return "اللغة الإنجليزية";
+    return "عام";
+  }
+
+  function isReadyForApproval(f) {
+    const st = f.auditStatus || "بدون أخطاء";
+    if (st === "بدون أخطاء") return Boolean(f.audited);
+    return Boolean(f.audited && f.corrected);
+  }
+
+  function getFileStage(f) {
+    if (f.approved) return "approved";
+    if (!f.auditor) return "unassigned";
+    const st = f.auditStatus || "بدون أخطاء";
+    if (f.audited && st !== "بدون أخطاء" && !f.corrected) return "issues";
+    if (isReadyForApproval(f)) return "ready_approve";
+    return "ready_audit";
+  }
+
+  function renderAll() {
+    document.getElementById("statTotal").textContent = auditFiles.length;
+    document.getElementById("statUnassigned").textContent = auditFiles.filter(f => !f.auditor).length;
+    document.getElementById("statReadyAudit").textContent = auditFiles.filter(f => getFileStage(f) === "ready_audit").length;
+    document.getElementById("statReadyApprove").textContent = auditFiles.filter(f => getFileStage(f) === "ready_approve").length;
+    document.getElementById("statIssues").textContent = auditFiles.filter(f => getFileStage(f) === "issues").length;
+    document.getElementById("statApproved").textContent = auditFiles.filter(f => f.approved).length;
+
+    renderFilesTable();
+    renderAuditorsTable();
+    renderReports();
+    updateFinalReportLock();
+  }
+
+  function updateCourseFilter() {
+    const sel = document.getElementById("courseFilter");
+    const cur = sel.value;
+    const codes = [...new Set(auditFiles.map(f => f.courseCode).filter(Boolean))];
+    sel.innerHTML = '<option value="all">جميع المقررات</option>' + codes.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+    if (codes.includes(cur)) sel.value = cur;
+  }
+
+  async function updateFileField(id, patch) {
+    await db.collection("audit_files").doc(id).update(patch);
+  }
+
+  async function handleDeliveryChange(id, checked) {
+    const patch = { delivered: checked };
+    if (checked) patch.deliveryDate = todayISO();
+    await updateFileField(id, patch);
+  }
+
+  async function handleAuditorChange(id, auditorName) {
+    const f = auditFiles.find(x => x.id === id);
+    const aud = auditors.find(a => a.name === auditorName);
+    if (f && aud && aud.department && f.department && aud.department === f.department) {
+      alert("لا يمكن إسناد ملف من قسم (" + f.department + ") إلى مدققة من نفس القسم.");
+      renderFilesTable();
+      return;
+    }
+    await updateFileField(id, { auditor: auditorName });
+  }
+
+  async function handleAuditedChange(id, checked) {
+    const patch = { audited: checked };
+    if (checked) patch.auditDate = todayISO();
+    await updateFileField(id, patch);
+  }
+
+  async function handleApprovedChange(id, checked) {
+    const f = auditFiles.find(x => x.id === id);
+    if (checked && !isReadyForApproval(f)) {
+      alert("لا يمكن اعتماد الملف قبل تسجيل تصحيح الخطأ أو استكمال النواقص.");
+      renderFilesTable();
+      return;
+    }
+    const patch = { approved: checked };
+    if (checked) patch.approvalDate = todayISO();
+    await updateFileField(id, patch);
+  }
+
+  function renderFilesTable() {
+    const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+    const courseF = document.getElementById("courseFilter").value;
+    const stageF = document.getElementById("stageFilter").value;
+
+    const filtered = auditFiles.filter(f => {
+      if (courseF !== "all" && f.courseCode !== courseF) return false;
+      if (stageF !== "all" && getFileStage(f) !== stageF) return false;
+      if (q && !`${f.courseName} ${f.courseCode} ${f.section} ${f.teacher} ${f.auditor} ${f.department}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    document.getElementById("filesBody").innerHTML = filtered.map((f, i) => {
+      const eligibleAuditors = auditors.filter(a => !a.department || !f.department || a.department !== f.department);
+      const opts = ['<option value="">— اختر —</option>']
+        .concat(eligibleAuditors.map(a => `<option value="${esc(a.name)}" ${f.auditor === a.name ? "selected" : ""}>${esc(a.name)} (${esc(a.department)})</option>`))
+        .join("");
+
+      const st = f.auditStatus || "بدون أخطاء";
+      const hasIssues = st !== "بدون أخطاء";
+      const canApprove = isReadyForApproval(f);
+
+      return `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${esc(f.courseName)}</td>
+          <td><strong>${esc(f.courseCode)}</strong></td>
+          <td>${esc(f.section)}</td>
+          <td>${esc(f.department)}</td>
+          <td>${f.sampleSize ?? 0}</td>
+          <td><input type="checkbox" ${f.delivered ? "checked" : ""} onchange="handleDeliveryChange('${f.id}', this.checked)" /></td>
+          <td><input type="date" value="${esc(f.deliveryDate || "")}" onchange="updateFileField('${f.id}', {deliveryDate:this.value})" style="width:128px;" /></td>
+          <td><select onchange="handleAuditorChange('${f.id}', this.value)" style="min-width:165px;">${opts}</select></td>
+          <td><input type="checkbox" ${f.audited ? "checked" : ""} onchange="handleAuditedChange('${f.id}', this.checked)" /></td>
+          <td><input type="date" value="${esc(f.auditDate || "")}" onchange="updateFileField('${f.id}', {auditDate:this.value})" style="width:128px;" /></td>
+          <td>
+            <select onchange="updateFileField('${f.id}', {auditStatus:this.value, corrected: this.value==='بدون أخطاء' ? true : false})" style="min-width:145px;">
+              <option value="بدون أخطاء" ${st==="بدون أخطاء"?"selected":""}>بدون أخطاء</option>
+              <option value="نواقص" ${st==="نواقص"?"selected":""}>نواقص</option>
+              <option value="أخطاء تغير الدرجة" ${st==="أخطاء تغير الدرجة"?"selected":""}>أخطاء تغير الدرجة</option>
+              <option value="أخطاء لا تغير الدرجة" ${st==="أخطاء لا تغير الدرجة"?"selected":""}>أخطاء لا تغير الدرجة</option>
+            </select>
+          </td>
+          <td><input type="text" value="${esc(f.issueDetails || "")}" placeholder="${hasIssues ? "تفاصيل النقص/الخطأ..." : "—"}" ${!hasIssues ? "disabled" : ""} onchange="updateFileField('${f.id}', {issueDetails:this.value})" style="min-width:150px;" /></td>
+          <td><input type="checkbox" ${f.corrected ? "checked" : ""} ${!hasIssues ? "disabled" : ""} onchange="updateFileField('${f.id}', {corrected:this.checked})" /></td>
+          <td><input type="checkbox" ${f.approved ? "checked" : ""} ${(!canApprove && !f.approved) ? "disabled" : ""} onchange="handleApprovedChange('${f.id}', this.checked)" /></td>
+          <td><input type="date" value="${esc(f.approvalDate || "")}" onchange="updateFileField('${f.id}', {approvalDate:this.value})" style="width:128px;" /></td>
+        </tr>`;
+    }).join("");
+  }
+
+  async function smartAssignAuditors() {
+    if (!auditors.length) return alert("يرجى استيراد قائمة المدققات والأنصبة أولاً.");
+    const load = {};
+    auditors.forEach(a => load[a.name] = { count: 0, sample: 0 });
+    auditFiles.forEach(f => {
+      if (f.auditor && load[f.auditor]) {
+        load[f.auditor].count += 1;
+        load[f.auditor].sample += Number(f.sampleSize || 0);
+      }
+    });
+
+    let assignedCount = 0;
+    for (const f of auditFiles) {
+      if (f.auditor) continue;
+      const candidates = auditors.filter(a => {
+        if (a.department && f.department && a.department === f.department) return false;
+        const quota = Number(a.quota || 0);
+        return quota === 0 || load[a.name].count < quota;
+      });
+      if (!candidates.length) continue;
+      candidates.sort((a, b) => (load[a.name].count - load[b.name].count) || (load[a.name].sample - load[b.name].sample));
+      const chosen = candidates[0];
+      await updateFileField(f.id, { auditor: chosen.name });
+      load[chosen.name].count += 1;
+      load[chosen.name].sample += Number(f.sampleSize || 0);
+      assignedCount++;
+    }
+    alert(`تم التوزيع المبدئي الذكي لـ ${assignedCount} ملف مع منع تدقيق نفس القسم ومراعاة الأنصبة.`);
+  }
+
+  function renderAuditorsTable() {
+    document.getElementById("auditorsBody").innerHTML = auditors.map((a, i) => {
+      const assigned = auditFiles.filter(f => f.auditor === a.name);
+      const sampleSum = assigned.reduce((s, f) => s + Number(f.sampleSize || 0), 0);
+      const quota = Number(a.quota || 0);
+      const statusBadge = (quota && assigned.length >= quota)
+        ? '<span class="pill pill-warn">مكتمل النصاب</span>'
+        : '<span class="pill pill-ok">متاح</span>';
+      return `<tr>
+        <td>${i + 1}</td><td><strong>${esc(a.name)}</strong></td><td>${esc(a.department)}</td>
+        <td>${esc(a.jobTitle)}</td><td>${esc(a.phone)}</td><td>${quota}</td>
+        <td>${assigned.length}</td><td>${sampleSum}</td><td>${statusBadge}</td>
+      </tr>`;
+    }).join("");
+  }
+
+  function getReportRows() {
+    const type = document.getElementById("reportType").value;
+    const date = document.getElementById("reportDate").value;
+    if (type === "daily") {
+      return auditFiles.filter(f => f.deliveryDate === date || f.auditDate === date || f.approvalDate === date);
+    }
+    return auditFiles.filter(f => getFileStage(f) === type);
+  }
+
+  function renderReports() {
+    const rows = getReportRows();
+    document.getElementById("reportBody").innerHTML = rows.map((f, i) => `
+      <tr>
+        <td>${i + 1}</td><td>${esc(f.courseName)}</td><td>${esc(f.courseCode)}</td>
+        <td>${esc(f.section)}</td><td>${esc(f.department)}</td><td>${esc(f.teacher)}</td>
+        <td>${esc(f.auditor || "—")}</td><td>${esc(f.auditStatus || "بدون أخطاء")}</td>
+        <td>${esc(f.deliveryDate || "—")}</td><td>${esc(f.auditDate || "—")}</td><td>${esc(f.approvalDate || "—")}</td>
+      </tr>`).join("");
+  }
+
+  function exportReportExcel() {
+    const type = document.getElementById("reportType").value;
+    const rows = getReportRows().map((f, i) => ({
+      "م": i + 1, "المقرر": f.courseName, "الرمز": f.courseCode, "الشعبة": f.section,
+      "القسم": f.department, "المدرس": f.teacher, "المدققة": f.auditor || "",
+      "حالة الملف": f.auditStatus || "بدون أخطاء", "تاريخ التسليم": f.deliveryDate || "",
+      "تاريخ التدقيق": f.auditDate || "", "تاريخ الاعتماد": f.approvalDate || ""
+    }));
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), "التقرير");
+    XLSX.writeFile(wb, `ItqanHub_Report_${type}_${todayISO()}.xlsx`);
+  }
+
+  function buildWhatsApp(kind) {
+    let list = [];
+    let title = "";
+    if (kind === "ready_audit") {
+      title = "المقررات الجاهزة للتدقيق";
+      list = auditFiles.filter(f => getFileStage(f) === "ready_audit");
+    } else if (kind === "ready_approve") {
+      title = "المقررات الجاهزة للاعتماد";
+      list = auditFiles.filter(f => getFileStage(f) === "ready_approve");
+    } else {
+      title = "المقررات بنواقص أو أخطاء";
+      list = auditFiles.filter(f => getFileStage(f) === "issues");
+    }
+    const lines = list.map((f, i) => `${i + 1}. ${f.courseCode} - شعبة ${f.section} (${f.teacher})${f.issueDetails ? " | ملاحظة: " + f.issueDetails : ""}`);
+    const msg = `نظام Itqan Hub — ${title} (${currentTermName})\nالعدد: ${list.length}\n\n` + (lines.join("\n") || "لا توجد مقررات حالياً.");
+    document.getElementById("waText").textContent = msg;
+    document.getElementById("waShareLink").href = "https://wa.me/?text=" + encodeURIComponent(msg);
+  }
+
+  function copyWhatsApp() {
+    const txt = document.getElementById("waText").textContent;
+    navigator.clipboard.writeText(txt);
+    alert("تم نسخ رسالة الواتسب.");
+  }
+
+  function updateFinalReportLock() {
+    const total = auditFiles.length;
+    const approved = auditFiles.filter(f => f.approved).length;
+    const unlocked = total > 0 && approved === total;
+    document.getElementById("btnGenWord").disabled = !unlocked;
+    document.getElementById("btnGenPdf").disabled = !unlocked;
+    document.getElementById("finalLockNotice").textContent = unlocked
+      ? `تم اعتماد جميع الملفات (${approved}/${total}). يمكنكِ الآن إنشاء التقرير الختامي.`
+      : `زر إنشاء التقرير الختامي مقفل حتى اعتماد جميع الملفات (المعتمد: ${approved} من ${total}).`;
+  }
+
+  function saveFinalDraftDebounced() {
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(() => saveFinalDraft(false), 500);
+  }
+
+  async function saveFinalDraft(showMsg) {
+    await db.collection("final_report").doc("draft").set({
+      header: document.getElementById("finalHeader").value,
+      footer: document.getElementById("finalFooter").value,
+      notes: document.getElementById("finalNotes").value,
+      causes: document.getElementById("finalCauses").value,
+      recommendations: document.getElementById("finalRecommendations").value,
+      updatedAt: new Date().toISOString(),
+      updatedBy: currentUser?.email || ""
+    }, { merge: true });
+    if (showMsg) alert("تم حفظ مسودة التقرير الختامي.");
+  }
+
+  async function generateFinalReport(format) {
+    await saveFinalDraft(false);
+    const header = document.getElementById("finalHeader").value || "Itqan Hub — التقرير الختامي";
+    const footer = document.getElementById("finalFooter").value || "لجنة التدقيق الداخلي";
+    const notes = document.getElementById("finalNotes").value || "—";
+    const causes = document.getElementById("finalCauses").value || "—";
+    const recs = document.getElementById("finalRecommendations").value || "—";
+    const attachFiles = document.getElementById("attachFinalFiles").checked;
+
+    const filesRowsHtml = attachFiles ? `
+      <h3>قائمة الملفات النهائية (المعلمات والمدققات)</h3>
+      <table border="1" cellspacing="0" cellpadding="5" style="width:100%;border-collapse:collapse;font-size:12px;">
+        <thead><tr><th>#</th><th>المقرر</th><th>الرمز</th><th>الشعبة</th><th>المعلمة</th><th>المدققة</th><th>حالة التدقيق</th><th>تاريخ الاعتماد</th></tr></thead>
+        <tbody>${auditFiles.map((f,i)=>`<tr><td>${i+1}</td><td>${esc(f.courseName)}</td><td>${esc(f.courseCode)}</td><td>${esc(f.section)}</td><td>${esc(f.teacher)}</td><td>${esc(f.auditor)}</td><td>${esc(f.auditStatus||"بدون أخطاء")}</td><td>${esc(f.approvalDate||"")}</td></tr>`).join("")}</tbody>
+      </table>` : "";
+
+    const bodyHtml = `
+      <div dir="rtl" style="font-family:Tajawal,Arial,sans-serif;">
+        <div style="border-bottom:2px solid #1e3a5f;padding-bottom:8px;margin-bottom:14px;"><strong>${esc(header)}</strong></div>
+        <h2>التقرير الختامي للتدقيق الداخلي — ${esc(currentTermName)}</h2>
+        <p><strong>إجمالي الملفات المعتمدة:</strong> ${auditFiles.length}</p>
+        <h3>الملاحظات العامة</h3><p>${esc(notes).replace(/\n/g,"<br>")}</p>
+        <h3>أسباب الأخطاء والنواقص</h3><p>${esc(causes).replace(/\n/g,"<br>")}</p>
+        <h3>التوصيات</h3><p>${esc(recs).replace(/\n/g,"<br>")}</p>
+        ${filesRowsHtml}
+        <div style="border-top:1px solid #ccc;padding-top:8px;margin-top:18px;font-size:12px;color:#555;">${esc(footer)}</div>
+      </div>`;
+
+    if (format === "word") {
+      const blob = new Blob(["\ufeff" + `<html><head><meta charset="utf-8"></head><body>${bodyHtml}</body></html>`], { type: "application/msword" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `ItqanHub_Final_Report_${todayISO()}.doc`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } else {
+      document.getElementById("printHeaderBox").innerHTML = `<strong>${esc(header)}</strong> — ${esc(currentTermName)}`;
+      document.getElementById("printFooterBox").innerHTML = `${esc(footer)} | ملاحظات: ${esc(notes)} | أسباب الأخطاء: ${esc(causes)} | التوصيات: ${esc(recs)}`;
+      window.print();
+    }
+  }
+
+  async function addRoleUser() {
+    if (currentRole !== "super_admin") return alert("للسوبر أدمن فقط.");
+    const email = (document.getElementById("newUserEmail").value || "").trim().toLowerCase();
+    const role = document.getElementById("newUserRole").value;
+    if (!email) return alert("أدخلي البريد الإلكتروني.");
+    await db.collection("users_roles").doc(encodeURIComponent(email)).set({ email, role, status: "active" });
+    document.getElementById("newUserEmail").value = "";
+  }
+
+  async function toggleUserStatus(docId, currentStatus) {
+    const next = currentStatus === "disabled" ? "active" : "disabled";
+    await db.collection("users_roles").doc(docId).update({ status: next });
+  }
+
+  async function deleteUserRole(docId, email) {
+    if (email === SUPER_ADMIN_EMAIL.toLowerCase()) return alert("لا يمكن حذف السوبر أدمن.");
+    if (!confirm("حذف صلاحية " + email + " من النظام؟")) return;
+    await db.collection("users_roles").doc(docId).delete();
+  }
+
+  function renderUsersTable() {
+    document.getElementById("usersBody").innerHTML = roleUsers.map(u => `
+      <tr>
+        <td>${esc(u.email)}</td>
+        <td>${esc(u.role)}</td>
+        <td>${u.status === "disabled" ? '<span class="pill pill-err">موقوف</span>' : '<span class="pill pill-ok">مفعّل</span>'}</td>
+        <td>
+          <button class="btn btn-outline" onclick="toggleUserStatus('${u.id}','${u.status || "active"}')">${u.status === "disabled" ? "تفعيل" : "إيقاف"}</button>
+          <button class="btn btn-danger" onclick="deleteUserRole('${u.id}','${esc(u.email)}')">حذف الصلاحية</button>
+        </td>
+      </tr>`).join("");
   }
 
   function parseExcelFile(file, preferredSheet) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = (e) => {
-        try {
-          const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
-          const sheetName = wb.SheetNames.includes(preferredSheet) ? preferredSheet : wb.SheetNames[0];
-          resolve(XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: "" }));
-        } catch (err) { reject(err); }
+        const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+        const sheetName = wb.SheetNames.includes(preferredSheet) ? preferredSheet : wb.SheetNames[0];
+        resolve(XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: "" }));
       };
       reader.onerror = reject;
       reader.readAsArrayBuffer(file);
@@ -334,10 +857,8 @@
     const termName = document.getElementById("newTermName").value.trim() || "فصل جديد";
     const filesInput = document.getElementById("newFilesInput").files[0];
     const auditorsInput = document.getElementById("newAuditorsInput").files[0];
-    if (!filesInput || !auditorsInput) {
-      alert("يرجى اختيار ملفي كشوف التسليم والمدققات والأنصبة معاً.");
-      return;
-    }
+    if (!filesInput || !auditorsInput) return alert("يرجى اختيار ملفي كشوف التسليم والمدققات والأنصبة معاً.");
+
     const fileRows = await parseExcelFile(filesInput, "كشف تسليم الدرجات");
     const auditorRows = await parseExcelFile(auditorsInput, "المدققات والانصبة");
 
@@ -351,19 +872,28 @@
       const batch = db.batch();
       cleanFiles.slice(i, i + 400).forEach((r, idx) => {
         const iGlobal = i + idx;
+        const courseName = String(r["اسم  المقرر"] || r["اسم المقرر"] || "").trim();
+        const courseCode = String(r["رمز المقرر"] || "").trim();
+        const dept = inferDepartment(courseCode, courseName, r["القسم"]);
         batch.set(db.collection("audit_files").doc("file_" + iGlobal), {
           rowIndex: iGlobal,
-          courseName: String(r["اسم  المقرر"] || r["اسم المقرر"] || "").trim(),
-          courseCode: String(r["رمز المقرر"] || "").trim(),
+          courseName, courseCode,
           section: String(r["الشعبة"] || "").trim(),
+          department: dept,
           studentsCount: Number(r["عدد الطالبات"] || 0),
           sampleSize: Number(r["حجم العينة"] || 0),
           level: String(r["المستوى"] || "").trim(),
           teacher: String(r["مدرس المقرر"] || "").trim(),
           delivered: Boolean(r["التسليم"]),
+          deliveryDate: r["التسليم"] ? todayISO() : "",
           auditor: String(r["اسم المدققة"] || "").trim(),
           audited: Boolean(r["تم التدقيق"]),
-          status: String(r["حالة الملف"] || "").trim()
+          auditDate: r["تم التدقيق"] ? todayISO() : "",
+          auditStatus: "بدون أخطاء",
+          issueDetails: "",
+          corrected: true,
+          approved: false,
+          approvalDate: ""
         });
       });
       await batch.commit();
@@ -391,108 +921,29 @@
   }
 
   async function executeFlushDatabase() {
-    const val = document.getElementById("flushConfirmInput").value.trim();
-    if (val !== "RESET") {
-      alert("اكتبي كلمة RESET بالضبط لتأكيد التصفير.");
-      return;
-    }
+    if (document.getElementById("flushConfirmInput").value.trim() !== "RESET") return alert("اكتبي RESET للتأكيد.");
     await deleteCollectionDocs("audit_files");
     await deleteCollectionDocs("auditors");
     await db.collection("system_meta").doc("current_term").set({ name: "غير محدد", updatedAt: new Date().toISOString() });
     document.getElementById("flushConfirmInput").value = "";
     closeModal("flushModal");
-    alert("تم تصفير قاعدة البيانات بالكامل.");
+    alert("تم تصفير قاعدة البيانات.");
   }
 
   function exportArchiveExcel() {
-    const term = document.getElementById("archiveTermName").value.trim() || currentTermName || "Archive";
+    const term = document.getElementById("archiveTermName").value.trim() || currentTermName;
     const wb = XLSX.utils.book_new();
-    const filesExport = auditFiles.map((f, i) => ({
-      "م": i + 1, "اسم المقرر": f.courseName, "رمز المقرر": f.courseCode, "الشعبة": f.section,
-      "عدد الطالبات": f.studentsCount, "حجم العينة": f.sampleSize, "المستوى": f.level,
-      "مدرس المقرر": f.teacher, "التسليم": f.delivered ? "نعم" : "لا",
-      "اسم المدققة": f.auditor || "", "تم التدقيق": f.audited ? "نعم" : "لا", "حالة الملف": f.status || ""
-    }));
-    const auditorsExport = auditors.map((a, i) => {
-      const assigned = auditFiles.filter(f => f.auditor === a.name);
-      const sampleSum = assigned.reduce((s, f) => s + Number(f.sampleSize || 0), 0);
-      return {
-        "م": i + 1, "الاسم الرباعي": a.name, "القسم": a.department, "المسمى الوظيفي": a.jobTitle,
-        "الهاتف": a.phone, "النصاب": a.quota, "عدد الملفات": assigned.length, "مجموع حجم العينة": sampleSum
-      };
-    });
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(filesExport), "كشف تسليم الدرجات");
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(auditorsExport), "المدققات والانصبة");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(auditFiles), "كشف تسليم الدرجات");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(auditors), "المدققات والانصبة");
     XLSX.writeFile(wb, `ItqanHub_Archive_${term.replace(/\s+/g, "_")}.xlsx`);
     closeModal("archiveModal");
   }
 
   function exportArchivePDF() {
-    const term = document.getElementById("archiveTermName").value.trim() || currentTermName || "Archive";
-    document.getElementById("printTitle").textContent = `أرشيف Itqan Hub — ${term}`;
-    document.getElementById("printMeta").textContent = `تاريخ التصدير: ${new Date().toLocaleDateString("ar-BH")} | عدد الملفات: ${auditFiles.length} | عدد المدققات: ${auditors.length}`;
+    const term = document.getElementById("archiveTermName").value.trim() || currentTermName;
+    document.getElementById("printHeaderBox").innerHTML = `<strong>أرشيف Itqan Hub — ${esc(term)}</strong>`;
     closeModal("archiveModal");
     window.print();
-  }
-
-  function updateCourseFilter() {
-    const sel = document.getElementById("courseFilter");
-    const cur = sel.value;
-    const codes = [...new Set(auditFiles.map(f => f.courseCode).filter(Boolean))];
-    sel.innerHTML = '<option value="all">جميع المقررات</option>' + codes.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
-    if (codes.includes(cur)) sel.value = cur;
-  }
-
-  async function updateFileField(id, patch) {
-    await db.collection("audit_files").doc(id).update(patch);
-  }
-
-  function renderFilesTable() {
-    const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-    const courseF = document.getElementById("courseFilter").value;
-    const assignF = document.getElementById("assignFilter").value;
-    document.getElementById("statTotal").textContent = auditFiles.length;
-    document.getElementById("statUnassigned").textContent = auditFiles.filter(f => !f.auditor).length;
-    document.getElementById("statDelivered").textContent = auditFiles.filter(f => f.delivered).length;
-    document.getElementById("statAudited").textContent = auditFiles.filter(f => f.audited).length;
-
-    const auditorNames = auditors.map(a => a.name);
-    const filtered = auditFiles.filter(f => {
-      if (courseF !== "all" && f.courseCode !== courseF) return false;
-      if (assignF === "unassigned" && f.auditor) return false;
-      if (assignF === "assigned" && !f.auditor) return false;
-      if (q && !`${f.courseName} ${f.courseCode} ${f.section} ${f.teacher} ${f.auditor}`.toLowerCase().includes(q)) return false;
-      return true;
-    });
-
-    document.getElementById("filesBody").innerHTML = filtered.map((f, i) => {
-      const opts = ['<option value="">— اختر المدققة —</option>']
-        .concat(auditorNames.map(n => `<option value="${esc(n)}" ${f.auditor === n ? "selected" : ""}>${esc(n)}</option>`))
-        .join("");
-      return `
-        <tr>
-          <td>${i + 1}</td><td>${esc(f.courseName)}</td><td><strong>${esc(f.courseCode)}</strong></td>
-          <td>${esc(f.section)}</td><td>${f.studentsCount ?? 0}</td><td>${f.sampleSize ?? 0}</td>
-          <td>${esc(f.level)}</td><td>${esc(f.teacher)}</td>
-          <td><input type="checkbox" ${f.delivered ? "checked" : ""} onchange="updateFileField('${f.id}', {delivered:this.checked})" /></td>
-          <td><select onchange="updateFileField('${f.id}', {auditor:this.value})">${opts}</select></td>
-          <td><input type="checkbox" ${f.audited ? "checked" : ""} onchange="updateFileField('${f.id}', {audited:this.checked})" /></td>
-          <td>${esc(f.status || "-")}</td>
-        </tr>`;
-    }).join("");
-  }
-
-  function renderAuditorsTable() {
-    document.getElementById("auditorsBody").innerHTML = auditors.map((a, i) => {
-      const assigned = auditFiles.filter(f => f.auditor === a.name);
-      const sampleSum = assigned.reduce((sum, f) => sum + Number(f.sampleSize || 0), 0);
-      return `
-        <tr>
-          <td>${i + 1}</td><td><strong>${esc(a.name)}</strong></td><td>${esc(a.department)}</td>
-          <td>${esc(a.jobTitle)}</td><td>${esc(a.phone)}</td><td>${a.quota ?? 0}</td>
-          <td>${assigned.length}</td><td>${sampleSum}</td>
-        </tr>`;
-    }).join("");
   }
 
   function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
