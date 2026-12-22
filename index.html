@@ -169,6 +169,7 @@
       <div class="filters no-print">
         <input type="text" id="searchInput" placeholder="بحث بالمقرر، الشعبة، المعلمة، المدققة..." oninput="renderFilesTable()" />
         <select id="courseFilter" onchange="renderFilesTable()"><option value="all">جميع المقررات</option></select>
+        <select id="auditorFilter" onchange="renderFilesTable()"><option value="all">جميع المدققات</option></select>
         <select id="stageFilter" onchange="renderFilesTable()">
           <option value="all">جميع الحالات</option>
           <option value="unassigned">بدون مدققة</option>
@@ -362,6 +363,28 @@
   </div>
 </div>
 
+<!-- Smart Assign Confirm Modal -->
+<div id="smartAssignModal" class="modal-backdrop hidden">
+  <div class="modal-card" style="max-width:900px;">
+    <h3 style="color:var(--primary); margin-bottom:8px;">معاينة التوزيع المبدئي الذكي واعتماده</h3>
+    <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">
+      راجعي أو عدّلي أي إسناد مقترح قبل الحفظ النهائي في قاعدة البيانات. تم استبعاد المنسقات والمعلمات الأوليات وعضوات اللجنة تلقائياً (ما لم يُفعّل الوضع الاستثنائي).
+    </p>
+    <div class="table-wrap solo" style="max-height:420px; overflow-y:auto; margin-bottom:12px;">
+      <table style="min-width:760px;">
+        <thead>
+          <tr><th>#</th><th>القسم</th><th>رمز المقرر</th><th>الشعبة</th><th>معلمة المقرر</th><th>المدققة المقترحة (قابلة للتعديل)</th></tr>
+        </thead>
+        <tbody id="smartAssignPreviewBody"></tbody>
+      </table>
+    </div>
+    <div class="toolbar-group" style="justify-content:flex-end;">
+      <button class="btn btn-outline" onclick="closeModal('smartAssignModal')">إلغاء</button>
+      <button class="btn btn-success" onclick="confirmSmartAssignments()">تأكيد وحفظ التوزيع</button>
+    </div>
+  </div>
+</div>
+
 <!-- Add Teacher Modal -->
 <div id="addTeacherModal" class="modal-backdrop hidden">
   <div class="modal-card">
@@ -469,12 +492,12 @@
 <script>
   const firebaseConfig = {
     apiKey: "AIzaSyD6gBkzr_EVNqWr9tUiifg7YMthA1HiYJ0",
-  authDomain: "itqan-hub.firebaseapp.com",
-  projectId: "itqan-hub",
-  storageBucket: "itqan-hub.firebasestorage.app",
-  messagingSenderId: "208924840502",
-  appId: "1:208924840502:web:3f8b39f6ed281a8c7a7e97",
-  measurementId: "G-RECFTW7R6H"
+    authDomain: "itqan-hub.firebaseapp.com",
+    projectId: "itqan-hub",
+    storageBucket: "itqan-hub.firebasestorage.app",
+    messagingSenderId: "208924840502",
+    appId: "1:208924840502:web:3f8b39f6ed281a8c7a7e97",
+    measurementId: "G-RECFTW7R6H"
   };
   firebase.initializeApp(firebaseConfig);
   const auth = firebase.auth();
@@ -695,6 +718,13 @@
     const codes = [...new Set(auditFiles.map(f => f.courseCode).filter(Boolean))];
     sel.innerHTML = '<option value="all">جميع المقررات</option>' + codes.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
     if (codes.includes(cur)) sel.value = cur;
+    const audSel = document.getElementById("auditorFilter");
+    if (audSel) {
+      const curAud = audSel.value;
+      const names = [...new Set(auditFiles.map(f => f.auditor).filter(Boolean))];
+      audSel.innerHTML = '<option value="all">جميع المدققات</option>' + names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+      if (names.includes(curAud)) audSel.value = curAud;
+    }
   }
 
   async function updateFileField(id, patch) {
@@ -776,10 +806,12 @@
     const courseF = document.getElementById("courseFilter").value;
     const stageF = document.getElementById("stageFilter").value;
 
+    const audF = document.getElementById("auditorFilter")?.value || "all";
     const filtered = auditFiles.filter(f => {
       if (courseF !== "all" && f.courseCode !== courseF) return false;
       if (stageF !== "all" && getFileStage(f) !== stageF) return false;
-      if (q && !`${f.courseName} ${f.courseCode} ${f.section} ${f.teacher} ${f.auditor} ${f.department}`.toLowerCase().includes(q)) return false;
+      if (audF !== "all" && (f.auditor || "") !== audF) return false;
+      if (q && !`${f.courseName} ${f.courseCode} ${f.section} ${f.teacher} ${f.auditor} ${f.department} ${getFileStage(f)}`.toLowerCase().includes(q)) return false;
       return true;
     });
 
@@ -846,6 +878,8 @@
     syncDualScroll("filesTopScroll", "filesTableWrap", "filesTopScrollInner", "filesTable");
   }
 
+  let pendingSmartAssignments = [];
+
   async function smartAssignAuditors() {
     const allowExcluded = isExceptionalEnabled();
     const reason = (document.getElementById("exceptionalReasonInput").value || "").trim();
@@ -864,7 +898,7 @@
       }
     });
 
-    let assignedCount = 0;
+    pendingSmartAssignments = [];
     for (const f of auditFiles) {
       if (f.auditor) continue;
       const candidates = eligible.filter(a => {
@@ -876,17 +910,55 @@
       if (!candidates.length) continue;
       candidates.sort((a, b) => (load[a.name].count - load[b.name].count) || (load[a.name].sample - load[b.name].sample));
       const chosen = candidates[0];
-      const isExc = isExcludedRole(chosen);
-      await updateFileField(f.id, {
+      pendingSmartAssignments.push({
+        id: f.id,
+        department: f.department,
+        courseCode: f.courseCode,
+        section: f.section,
+        teacher: f.teacher || "—",
         auditor: chosen.name,
-        exceptionalOverride: isExc,
-        exceptionalReason: isExc ? reason : ""
+        exceptionalOverride: isExcludedRole(chosen),
+        exceptionalReason: isExcludedRole(chosen) ? reason : ""
       });
       load[chosen.name].count += 1;
       load[chosen.name].sample += Number(f.sampleSize || 0);
-      assignedCount++;
     }
-    alert(`تم التوزيع المبدئي الذكي لـ ${assignedCount} ملف مع منع تدقيق نفس القسم واستثناء الفئات المستثناة.`);
+
+    if (!pendingSmartAssignments.length) return alert("لا توجد ملفات غير موزعة أو لا تتوفر مدققات مؤهلات.");
+
+    const body = document.getElementById("smartAssignPreviewBody");
+    body.innerHTML = pendingSmartAssignments.map((item, idx) => {
+      const opts = eligible
+        .filter(a => !(a.department && item.department && a.department === item.department))
+        .map(a => `<option value="${esc(a.name)}" ${a.name === item.auditor ? "selected" : ""}>${esc(a.name)} (${esc(a.department)})</option>`)
+        .join("");
+      return `<tr>
+        <td>${idx + 1}</td>
+        <td>${esc(item.department)}</td>
+        <td><strong>${esc(item.courseCode)}</strong></td>
+        <td>${esc(item.section)}</td>
+        <td>${esc(item.teacher)}</td>
+        <td><select onchange="pendingSmartAssignments[${idx}].auditor = this.value">${opts}</select></td>
+      </tr>`;
+    }).join("");
+    openModal("smartAssignModal");
+  }
+
+  async function confirmSmartAssignments() {
+    for (const item of pendingSmartAssignments) {
+      if (!item.auditor) continue;
+      const audObj = auditors.find(a => a.name === item.auditor);
+      const isExc = audObj ? isExcludedRole(audObj) : false;
+      await updateFileField(item.id, {
+        auditor: item.auditor,
+        exceptionalOverride: isExc,
+        exceptionalReason: isExc ? item.exceptionalReason : ""
+      });
+    }
+    const count = pendingSmartAssignments.length;
+    pendingSmartAssignments = [];
+    closeModal("smartAssignModal");
+    alert(`تم اعتماد وحفظ التوزيع المبدئي لـ ${count} ملف.`);
   }
 
   async function toggleAuditorExclusion(id, checked) {
@@ -1045,6 +1117,11 @@
     const attachFiles = document.getElementById("attachFinalFiles").checked;
 
     const { rows: deptRows, totalFiles, totalErrors, pct } = renderFinalErrorsTable();
+    const delivDates = auditFiles.map(f => f.deliveryDate).filter(Boolean).sort();
+    const apprDates = auditFiles.map(f => f.approvalDate).filter(Boolean).sort();
+    const firstDelivery = delivDates[0] || "—";
+    const lastApproval = apprDates[apprDates.length - 1] || "—";
+
     const deptErrHtml = `
       <h3>الأخطاء المرصودة حسب القسم (الأخطاء فقط — بدون النواقص): ${totalErrors} (${pct}%)</h3>
       <table border="1" cellspacing="0" cellpadding="5" style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:14px;">
@@ -1063,7 +1140,7 @@
       <div dir="rtl" style="font-family:Tajawal,Arial,sans-serif;">
         <div dir="ltr" style="border-bottom:2px solid #1e3a5f;padding-bottom:8px;margin-bottom:14px;font-size:12px;color:#1e3a5f;"><strong>${esc(header)}</strong></div>
         <h2 style="text-align:center;">التقرير الختامي لعملية التدقيق الداخلي — ${esc(currentTermName)}</h2>
-        <p><strong>إجمالي الملفات المعتمدة:</strong> ${totalFiles}</p>
+        <p><strong>إجمالي الملفات المعتمدة:</strong> ${totalFiles} | <strong>فترة التدقيق:</strong> من ${esc(firstDelivery)} إلى ${esc(lastApproval)}</p>
         <h3>ملاحظات أثناء عملية التدقيق</h3><p>${esc(notes).replace(/\n/g,"<br>")}</p>
         ${deptErrHtml}
         <h3>أسباب الأخطاء المرصودة</h3><p>${esc(causes).replace(/\n/g,"<br>")}</p>
