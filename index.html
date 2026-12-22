@@ -216,14 +216,35 @@
           </span>
         </div>
         <div class="toolbar-group">
+          <button class="btn btn-outline" onclick="resetAuditorFilters()">إعادة ضبط الفلاتر</button>
           <button class="btn btn-success" id="addTeacherBtn" onclick="openModal('addTeacherModal')">+ إضافة معلمة</button>
         </div>
+      </div>
+      <div class="filters no-print">
+        <input type="text" id="auditorNameFilter" placeholder="بحث بالاسم، القسم، المسمى..." oninput="renderAuditorsTable()" />
+        <select id="auditorQuotaFilter" onchange="renderAuditorsTable()">
+          <option value="all">جميع الأنصبة</option>
+          <option value="zero">نصاب = 0 (غير محدد / مستثنى)</option>
+          <option value="gt0">نصاب أكبر من 0</option>
+          <option value="gte4">نصاب 4 فأعلى</option>
+        </select>
+        <select id="auditorAssignedFilter" onchange="renderAuditorsTable()">
+          <option value="all">جميع أعداد الملفات المسندة</option>
+          <option value="0">0 ملفات (غير مسند لها)</option>
+          <option value="1_3">1 – 3 ملفات</option>
+          <option value="4_plus">4 ملفات فأكثر</option>
+        </select>
+        <select id="auditorStatusFilter" onchange="renderAuditorsTable()">
+          <option value="all">جميع الحالات</option>
+          <option value="available">متاح</option>
+          <option value="excluded">مستثناة</option>
+        </select>
       </div>
       <div class="table-wrap solo">
         <table style="min-width:1180px;">
           <thead>
             <tr>
-              <th>#</th><th>الاسم الرباعي</th><th>القسم</th><th>المسمى</th><th>الهاتف</th>
+              <th>#</th><th>الاسم الرباعي</th><th>القسم</th><th>المسمى</th>
               <th>النصاب</th><th>استثناء (أولى/منسقة/لجنة)</th><th>الملفات المسندة</th><th>مجموع العينة</th><th>الحالة</th>
             </tr>
           </thead>
@@ -985,20 +1006,58 @@
     await db.collection("auditors").doc(id).update({ excluded: checked });
   }
 
+  function resetAuditorFilters() {
+    const n = document.getElementById("auditorNameFilter");
+    const q = document.getElementById("auditorQuotaFilter");
+    const c = document.getElementById("auditorAssignedFilter");
+    const s = document.getElementById("auditorStatusFilter");
+    if (n) n.value = "";
+    if (q) q.value = "all";
+    if (c) c.value = "all";
+    if (s) s.value = "all";
+    renderAuditorsTable();
+  }
+
   function renderAuditorsTable() {
-    document.getElementById("auditorsBody").innerHTML = auditors.map((a, i) => {
-      const assigned = auditFiles.filter(f => f.auditor === a.name);
-      const sampleSum = assigned.reduce((s, f) => s + Number(f.sampleSize || 0), 0);
-      const quota = Number(a.quota || 0);
-      const excluded = isExcludedRole(a);
+    const qText = (document.getElementById("auditorNameFilter")?.value || "").trim().toLowerCase();
+    const quotaF = document.getElementById("auditorQuotaFilter")?.value || "all";
+    const assignedF = document.getElementById("auditorAssignedFilter")?.value || "all";
+    const statusF = document.getElementById("auditorStatusFilter")?.value || "all";
+
+    const rows = auditors
+      .map((a) => {
+        const assigned = auditFiles.filter(f => f.auditor === a.name);
+        const sampleSum = assigned.reduce((s, f) => s + Number(f.sampleSize || 0), 0);
+        const quota = Number(a.quota || 0);
+        const excluded = isExcludedRole(a);
+        return { a, assigned, sampleSum, quota, excluded };
+      })
+      .filter(({ a, assigned, quota, excluded }) => {
+        if (qText) {
+          const hay = `${a.name || ""} ${a.department || ""} ${a.jobTitle || ""}`.toLowerCase();
+          if (!hay.includes(qText)) return false;
+        }
+        if (quotaF === "zero" && quota !== 0) return false;
+        if (quotaF === "gt0" && !(quota > 0)) return false;
+        if (quotaF === "gte4" && !(quota >= 4)) return false;
+
+        const cnt = assigned.length;
+        if (assignedF === "0" && cnt !== 0) return false;
+        if (assignedF === "1_3" && !(cnt >= 1 && cnt <= 3)) return false;
+        if (assignedF === "4_plus" && !(cnt >= 4)) return false;
+
+        if (statusF === "excluded" && !excluded) return false;
+        if (statusF === "available" && excluded) return false;
+        return true;
+      });
+
+    document.getElementById("auditorsBody").innerHTML = rows.map(({ a, assigned, sampleSum, quota, excluded }, i) => {
       const statusBadge = excluded
         ? '<span class="pill pill-err">مستثناة</span>'
-        : (quota && assigned.length >= quota)
-          ? '<span class="pill pill-warn">مكتمل النصاب</span>'
-          : '<span class="pill pill-ok">متاح</span>';
+        : '<span class="pill pill-ok">متاح</span>';
       return `<tr>
         <td>${i + 1}</td><td><strong>${esc(a.name)}</strong></td><td>${esc(a.department)}</td>
-        <td>${esc(a.jobTitle)}</td><td>${esc(a.phone)}</td><td>${quota}</td>
+        <td>${esc(a.jobTitle)}</td><td>${quota}</td>
         <td><input type="checkbox" ${excluded ? "checked" : ""} onchange="toggleAuditorExclusion('${a.id}', this.checked)" /></td>
         <td>${assigned.length}</td><td>${sampleSum}</td><td>${statusBadge}</td>
       </tr>`;
@@ -1060,14 +1119,14 @@
       msg = `نظام Itqan Hub — المدققات اللاتي تم استلام ملفاتهن (${currentTermName})
 العدد: ${names.length}
 
-` + (names.map((n, i) => `${i + 1}. ${n}`).join("\n") || "لا توجد مدققات مستلمة حالياً.");
+` + (names.map((n, i) => `${i + 1}. ${n}`).join("\\n") || "لا توجد مدققات مستلمة حالياً.");
     } else if (kind === "ready_audit") {
       const list = auditFiles.filter(f => getFileStage(f) === "ready_audit");
       const lines = list.map((f, i) => `${i + 1}. ${f.courseCode} - شعبة ${f.section} (${f.teacher || "—"})${f.exceptionalOverride ? " [وضع استثنائي]" : ""}`);
       msg = `نظام Itqan Hub — المقررات الجاهزة للتدقيق (${currentTermName})
 العدد: ${list.length}
 
-` + (lines.join("\n") || "لا توجد مقررات حالياً.");
+` + (lines.join("\\n") || "لا توجد مقررات حالياً.");
     } else if (kind === "ready_approve") {
       const list = auditFiles.filter(f => getFileStage(f) === "ready_approve" && (deptFilter === "all" || normalizeDeptName(f.department) === deptFilter));
       const scope = deptFilter === "all" ? "جميع الأقسام" : "قسم: " + deptFilter;
@@ -1075,14 +1134,14 @@
       msg = `نظام Itqan Hub — المقررات الجاهزة للاعتماد — ${scope} (${currentTermName})
 العدد: ${list.length}
 
-` + (lines.join("\n") || "لا توجد مقررات حالياً.");
+` + (lines.join("\\n") || "لا توجد مقررات حالياً.");
     } else {
       const list = auditFiles.filter(f => getFileStage(f) === "issues");
       const lines = list.map((f, i) => `${i + 1}. ${f.courseCode} - شعبة ${f.section} (${f.teacher || "—"}${f.issueDetails ? " | ملاحظة: " + f.issueDetails : ""})`);
       msg = `نظام Itqan Hub — المقررات بنواقص أو أخطاء (${currentTermName})
 العدد: ${list.length}
 
-` + (lines.join("\n") || "لا توجد مقررات حالياً.");
+` + (lines.join("\\n") || "لا توجد مقررات حالياً.");
     }
     document.getElementById("waText").textContent = msg;
     document.getElementById("waShareLink").href = "https://wa.me/?text=" + encodeURIComponent(msg);
@@ -1305,17 +1364,13 @@
     const body = document.getElementById("deptProgressBody");
     if (!body) return;
     const map = {};
-    // Include all departments present in auditFiles and auditors
+    // Strictly from auditFiles (كشوف التسليم) using normalized unique department names
     auditFiles.forEach(f => {
       const d = normalizeDeptName(f.department);
       if (!map[d]) map[d] = { total: 0, approved: 0, audited: 0 };
       map[d].total += 1;
       if (f.approved) map[d].approved += 1;
       if (f.audited) map[d].audited += 1;
-    });
-    auditors.forEach(a => {
-      const d = normalizeDeptName(a.department);
-      if (!map[d]) map[d] = { total: 0, approved: 0, audited: 0 };
     });
     const entries = Object.entries(map).sort((a, b) => a[0].localeCompare(b[0], "ar"));
     body.innerHTML = entries.map(([dept, st]) => {
@@ -1414,7 +1469,6 @@
           name: String(r["الاسم الرباعي"] || "").trim(),
           department: String(r["القسم"] || "").trim(),
           jobTitle,
-          phone: String(r["الهاتف"] || "").trim(),
           quota: Number(r["النصاب"] || 0),
           excluded
         });
@@ -1441,7 +1495,8 @@
     const term = document.getElementById("archiveTermName").value.trim() || currentTermName;
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(auditFiles), "كشف تسليم الدرجات");
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(auditors), "المدققات والانصبة");
+    const safeAuditors = auditors.map(({ phone, ...rest }) => rest);
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(safeAuditors), "المدققات والانصبة");
     XLSX.writeFile(wb, `ItqanHub_Archive_${term.replace(/\s+/g, "_")}.xlsx`);
     closeModal("archiveModal");
   }
