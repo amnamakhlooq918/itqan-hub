@@ -11,30 +11,29 @@
   <style>
     :root {
       --bg: #f6f8fb; --surface: #ffffff; --primary: #1e3a5f; --primary-light: #e8eff7;
-      --accent: #2b6cb0; --success: #2f855a; --success-bg: #e6f4ea;
-      --warning: #b7791f; --warning-bg: #fefcbf; --danger: #c53030; --danger-bg: #fed7d7;
+      --accent: #2b6cb0; --success: #2f855a; --warning: #b7791f; --danger: #c53030;
       --text: #1a202c; --muted: #64748b; --border: #dce3ec; --radius: 12px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
     body { background: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 40px; }
     header { background: linear-gradient(135deg, var(--primary), #2c5282); color: #fff; padding: 16px 20px; }
-    .header-inner { max-width: 1480px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .header-inner { max-width: 1520px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
     .sync-badge { display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; background: rgba(255,255,255,0.16); }
     .sync-dot { width: 9px; height: 9px; border-radius: 50%; background: #48bb78; }
     .sync-dot.local { background: #ecc94b; }
-    .container { max-width: 1480px; margin: 18px auto; padding: 0 14px; }
+    .container { max-width: 1520px; margin: 18px auto; padding: 0 14px; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; }
     .login-box { max-width: 450px; margin: 40px auto; }
     .form-group { margin-bottom: 14px; }
     label { display: block; font-weight: 700; margin-bottom: 5px; font-size: 0.9rem; }
     input, select { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.92rem; background: #fff; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 15px; border: none; border-radius: 8px; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 13px; border: none; border-radius: 8px; font-size: 0.84rem; font-weight: 700; cursor: pointer; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-accent { background: var(--accent); color: #fff; }
     .btn-success { background: var(--success); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
     .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--border); }
     .btn-danger { background: var(--danger); color: #fff; }
-    .btn-sm { padding: 6px 11px; font-size: 0.82rem; }
     .btn-block { width: 100%; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .toolbar-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -43,7 +42,7 @@
     .stat-card .value { font-size: 1.55rem; font-weight: 800; color: var(--primary); }
     .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 12px; }
     .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
-    table { width: 100%; border-collapse: collapse; min-width: 1220px; background: #fff; }
+    table { width: 100%; border-collapse: collapse; min-width: 1240px; background: #fff; }
     th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: right; font-size: 0.84rem; }
     th { background: var(--primary-light); color: var(--primary); font-weight: 800; white-space: nowrap; }
     .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
@@ -54,14 +53,22 @@
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 14px; }
     .modal-card { background: #fff; border-radius: var(--radius); max-width: 680px; width: 100%; padding: 20px; max-height: 92vh; overflow-y: auto; }
     .import-box { border: 1px dashed var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; background: var(--bg); }
+    .print-only { display: none; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      header, .toolbar, .tabs, .filters, .no-print, .modal-backdrop { display: none !important; }
+      .print-only { display: block; margin-bottom: 14px; }
+      .card { border: none; box-shadow: none; padding: 0; }
+      table { min-width: 100%; font-size: 0.75rem; }
+    }
   </style>
 </head>
 <body>
 <header>
   <div class="header-inner">
     <div>
-      <h1>نظام متابعة التدقيق الداخلي للاختبارات</h1>
-      <p>Itqan Hub — تسجيل دخول بالإيميل ومزامنة سحابية حية</p>
+      <h1>نظام متابعة التدقيق الداخلي </h1>
+      <p>Itqan Hub — إدارة الفصول والأرشفة والاستيراد والمزامنة الحية</p>
     </div>
     <div class="sync-badge">
       <span class="sync-dot local" id="syncDot"></span>
@@ -89,14 +96,21 @@
 
   <!-- App -->
   <div id="appView" class="hidden">
+    <div class="print-only">
+      <h2 id="printTitle">أرشيف نظام التدقيق الداخلي — Itqan Hub</h2>
+      <p id="printMeta"></p>
+    </div>
+
     <div class="toolbar">
       <div class="toolbar-group">
         <span id="userWelcome" style="font-weight:800; color:var(--primary);"></span>
+        <span id="termLabelBadge" style="background:var(--primary-light); color:var(--primary); padding:4px 10px; border-radius:999px; font-size:0.8rem; font-weight:700;">الفصل الحالي: غير محدد</span>
       </div>
       <div class="toolbar-group">
-        <button class="btn btn-accent btn-sm" onclick="openImportModal()">استيراد Excel (ملفات / مدققات)</button>
-        <button class="btn btn-success btn-sm" onclick="exportExcel()">تصدير Excel</button>
-        <button class="btn btn-danger btn-sm" onclick="handleLogout()">خروج</button>
+        <button class="btn btn-accent" onclick="openModal('archiveModal')">أرشفة الفصل</button>
+        <button class="btn btn-success" onclick="openModal('newTermModal')">استيراد فصل جديد</button>
+        <button class="btn btn-warning" onclick="openModal('flushModal')">تصفير قاعدة البيانات</button>
+        <button class="btn btn-danger" onclick="handleLogout()">خروج</button>
       </div>
     </div>
 
@@ -152,20 +166,60 @@
   </div>
 </div>
 
-<!-- Import Modal -->
-<div id="importModal" class="modal-backdrop hidden">
+<!-- 1. Archive Modal (Excel ONLY or PDF ONLY) -->
+<div id="archiveModal" class="modal-backdrop hidden">
   <div class="modal-card">
-    <h3 style="color:var(--primary); margin-bottom:12px;">استيراد ملفات Excel</h3>
-    <div class="import-box">
-      <label>1. كشوف تسليم الدرجات (يقبل عمود «اسم المدققة» فارغاً)</label>
-      <input type="file" accept=".xlsx,.xls,.csv" onchange="handleFilesExcel(event)" />
+    <h3 style="color:var(--primary); margin-bottom:10px;">أرشفة الفصل الحالي</h3>
+    <div class="form-group">
+      <label for="archiveTermName">اسم الفصل للأرشفة</label>
+      <input type="text" id="archiveTermName" placeholder="مثال: الفصل الأول 2026-2027" />
     </div>
-    <div class="import-box">
-      <label>2. أسماء المدققات والأنصبة (المدققات والانصبة)</label>
-      <input type="file" accept=".xlsx,.xls,.csv" onchange="handleAuditorsExcel(event)" />
+    <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+      <button class="btn btn-success" onclick="exportArchiveExcel()">تصدير Excel فقط (.xlsx)</button>
+      <button class="btn btn-accent" onclick="exportArchivePDF()">تصدير PDF فقط (طباعة/حفظ)</button>
     </div>
     <div style="display:flex; justify-content:flex-end;">
-      <button class="btn btn-outline" onclick="closeImportModal()">إغلاق</button>
+      <button class="btn btn-outline" onclick="closeModal('archiveModal')">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- 2. Import New Term Modal -->
+<div id="newTermModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <h3 style="color:var(--primary); margin-bottom:10px;">استيراد فصل جديد</h3>
+    <p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">يُفضّل أخذ نسخة أرشيف للفصل الحالي أولاً. سيتم استبدال البيانات القديمة وإزالة أي صفوف زائدة.</p>
+    <div class="form-group">
+      <label for="newTermName">اسم الفصل الجديد</label>
+      <input type="text" id="newTermName" placeholder="مثال: الفصل الثاني 2026-2027" />
+    </div>
+    <div class="import-box">
+      <label>1. كشوف تسليم الدرجات (إلزامي — يقبل عمود المدققة فارغاً)</label>
+      <input type="file" id="newFilesInput" accept=".xlsx,.xls,.csv" />
+    </div>
+    <div class="import-box">
+      <label>2. أسماء المدققات والأنصبة (إلزامي لتحديث أنصبة الفصل الجديد)</label>
+      <input type="file" id="newAuditorsInput" accept=".xlsx,.xls,.csv" />
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn btn-outline" onclick="closeModal('newTermModal')">إلغاء</button>
+      <button class="btn btn-success" onclick="executeNewTermImport()">بدء الاستيراد والاستبدال</button>
+    </div>
+  </div>
+</div>
+
+<!-- 3. Flush Database Modal (Double Confirmation) -->
+<div id="flushModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <h3 style="color:var(--danger); margin-bottom:10px;">تصفير قاعدة البيانات بالكامل</h3>
+    <p style="color:var(--text); font-size:0.88rem; margin-bottom:12px;">سيتم حذف جميع مستندات <strong>audit_files</strong> و<strong>auditors</strong> من Firestore نهائياً. لا يمكن التراجع بعد التنفيذ.</p>
+    <div class="form-group">
+      <label for="flushConfirmInput">اكتبي كلمة <strong>RESET</strong> للتأكيد:</label>
+      <input type="text" id="flushConfirmInput" placeholder="RESET" />
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn btn-outline" onclick="closeModal('flushModal')">إلغاء</button>
+      <button class="btn btn-danger" onclick="executeFlushDatabase()">تأكيد التصفير النهائي</button>
     </div>
   </div>
 </div>
@@ -190,8 +244,8 @@
 
   let auditFiles = [];
   let auditors = [];
-  let unsubFiles = null;
-  let unsubAuditors = null;
+  let currentTermName = "";
+  let unsubFiles = null, unsubAuditors = null, unsubMeta = null;
 
   auth.onAuthStateChanged(user => {
     if (user) {
@@ -208,6 +262,7 @@
       document.getElementById("syncText").textContent = "غير مسجل الدخول";
       if (unsubFiles) unsubFiles();
       if (unsubAuditors) unsubAuditors();
+      if (unsubMeta) unsubMeta();
     }
   });
 
@@ -216,16 +271,17 @@
     const pass = document.getElementById("passwordInput").value;
     const err = document.getElementById("loginError");
     err.classList.add("hidden");
-    try {
-      await auth.signInWithEmailAndPassword(email, pass);
-    } catch (e) {
-      err.classList.remove("hidden");
-    }
+    try { await auth.signInWithEmailAndPassword(email, pass); }
+    catch (e) { err.classList.remove("hidden"); }
   }
-
   function handleLogout() { auth.signOut(); }
 
   function startListeners() {
+    unsubMeta = db.collection("system_meta").doc("current_term").onSnapshot(doc => {
+      currentTermName = (doc.exists && doc.data().name) ? doc.data().name : "غير محدد";
+      document.getElementById("termLabelBadge").textContent = "الفصل الحالي: " + currentTermName;
+      document.getElementById("archiveTermName").value = currentTermName === "غير محدد" ? "" : currentTermName;
+    });
     unsubFiles = db.collection("audit_files").orderBy("rowIndex", "asc").onSnapshot(snap => {
       auditFiles = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       updateCourseFilter();
@@ -239,6 +295,9 @@
     });
   }
 
+  function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
+  function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+
   function switchTab(tab) {
     document.getElementById("filesTab").classList.toggle("hidden", tab !== "files");
     document.getElementById("auditorsTab").classList.toggle("hidden", tab !== "auditors");
@@ -246,22 +305,54 @@
     document.getElementById("tabAuditorsBtn").classList.toggle("active", tab === "auditors");
   }
 
-  function openImportModal() { document.getElementById("importModal").classList.remove("hidden"); }
-  function closeImportModal() { document.getElementById("importModal").classList.add("hidden"); }
+  function parseExcelFile(file, preferredSheet) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+          const sheetName = wb.SheetNames.includes(preferredSheet) ? preferredSheet : wb.SheetNames[0];
+          resolve(XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: "" }));
+        } catch (err) { reject(err); }
+      };
+      reader.onerror = reject;
+      reader.readAsArrayBuffer(file);
+    });
+  }
 
-  function handleFilesExcel(ev) {
-    const file = ev.target.files[0]; if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async (e) => {
-      const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
-      const sheetName = wb.SheetNames.includes("كشف تسليم الدرجات") ? "كشف تسليم الدرجات" : wb.SheetNames[0];
-      const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: "" });
-      const clean = rows.filter(r => String(r["رمز المقرر"] || "").trim() && String(r["الشعبة"] || "").trim());
+  async function deleteCollectionDocs(colName) {
+    const snap = await db.collection(colName).get();
+    const docs = snap.docs;
+    for (let i = 0; i < docs.length; i += 400) {
       const batch = db.batch();
-      clean.forEach((r, idx) => {
-        const docRef = db.collection("audit_files").doc("file_" + idx);
-        batch.set(docRef, {
-          rowIndex: idx,
+      docs.slice(i, i + 400).forEach(d => batch.delete(d.ref));
+      await batch.commit();
+    }
+  }
+
+  async function executeNewTermImport() {
+    const termName = document.getElementById("newTermName").value.trim() || "فصل جديد";
+    const filesInput = document.getElementById("newFilesInput").files[0];
+    const auditorsInput = document.getElementById("newAuditorsInput").files[0];
+    if (!filesInput || !auditorsInput) {
+      alert("يرجى اختيار ملفي كشوف التسليم والمدققات والأنصبة معاً.");
+      return;
+    }
+    const fileRows = await parseExcelFile(filesInput, "كشف تسليم الدرجات");
+    const auditorRows = await parseExcelFile(auditorsInput, "المدققات والانصبة");
+
+    const cleanFiles = fileRows.filter(r => String(r["رمز المقرر"] || "").trim() && String(r["الشعبة"] || "").trim());
+    const cleanAuditors = auditorRows.filter(r => String(r["الاسم الرباعي"] || "").trim());
+
+    await deleteCollectionDocs("audit_files");
+    await deleteCollectionDocs("auditors");
+
+    for (let i = 0; i < cleanFiles.length; i += 400) {
+      const batch = db.batch();
+      cleanFiles.slice(i, i + 400).forEach((r, idx) => {
+        const iGlobal = i + idx;
+        batch.set(db.collection("audit_files").doc("file_" + iGlobal), {
+          rowIndex: iGlobal,
           courseName: String(r["اسم  المقرر"] || r["اسم المقرر"] || "").trim(),
           courseCode: String(r["رمز المقرر"] || "").trim(),
           section: String(r["الشعبة"] || "").trim(),
@@ -276,24 +367,14 @@
         });
       });
       await batch.commit();
-      alert("تم استيراد " + clean.length + " ملف بنجاح.");
-    };
-    reader.readAsArrayBuffer(file);
-  }
+    }
 
-  function handleAuditorsExcel(ev) {
-    const file = ev.target.files[0]; if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async (e) => {
-      const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
-      const sheetName = wb.SheetNames.includes("المدققات والانصبة") ? "المدققات والانصبة" : wb.SheetNames[0];
-      const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: "" });
-      const clean = rows.filter(r => String(r["الاسم الرباعي"] || "").trim());
+    for (let i = 0; i < cleanAuditors.length; i += 400) {
       const batch = db.batch();
-      clean.forEach((r, idx) => {
-        const docRef = db.collection("auditors").doc("auditor_" + idx);
-        batch.set(docRef, {
-          orderIndex: idx,
+      cleanAuditors.slice(i, i + 400).forEach((r, idx) => {
+        const iGlobal = i + idx;
+        batch.set(db.collection("auditors").doc("auditor_" + iGlobal), {
+          orderIndex: iGlobal,
           name: String(r["الاسم الرباعي"] || "").trim(),
           department: String(r["القسم"] || "").trim(),
           jobTitle: String(r["المسمى الوظيفي"] || "").trim(),
@@ -302,9 +383,56 @@
         });
       });
       await batch.commit();
-      alert("تم استيراد " + clean.length + " مدققة بنجاح.");
-    };
-    reader.readAsArrayBuffer(file);
+    }
+
+    await db.collection("system_meta").doc("current_term").set({ name: termName, updatedAt: new Date().toISOString() });
+    closeModal("newTermModal");
+    alert(`تم استيراد الفصل (${termName}): ${cleanFiles.length} ملف و ${cleanAuditors.length} مدققة.`);
+  }
+
+  async function executeFlushDatabase() {
+    const val = document.getElementById("flushConfirmInput").value.trim();
+    if (val !== "RESET") {
+      alert("اكتبي كلمة RESET بالضبط لتأكيد التصفير.");
+      return;
+    }
+    await deleteCollectionDocs("audit_files");
+    await deleteCollectionDocs("auditors");
+    await db.collection("system_meta").doc("current_term").set({ name: "غير محدد", updatedAt: new Date().toISOString() });
+    document.getElementById("flushConfirmInput").value = "";
+    closeModal("flushModal");
+    alert("تم تصفير قاعدة البيانات بالكامل.");
+  }
+
+  function exportArchiveExcel() {
+    const term = document.getElementById("archiveTermName").value.trim() || currentTermName || "Archive";
+    const wb = XLSX.utils.book_new();
+    const filesExport = auditFiles.map((f, i) => ({
+      "م": i + 1, "اسم المقرر": f.courseName, "رمز المقرر": f.courseCode, "الشعبة": f.section,
+      "عدد الطالبات": f.studentsCount, "حجم العينة": f.sampleSize, "المستوى": f.level,
+      "مدرس المقرر": f.teacher, "التسليم": f.delivered ? "نعم" : "لا",
+      "اسم المدققة": f.auditor || "", "تم التدقيق": f.audited ? "نعم" : "لا", "حالة الملف": f.status || ""
+    }));
+    const auditorsExport = auditors.map((a, i) => {
+      const assigned = auditFiles.filter(f => f.auditor === a.name);
+      const sampleSum = assigned.reduce((s, f) => s + Number(f.sampleSize || 0), 0);
+      return {
+        "م": i + 1, "الاسم الرباعي": a.name, "القسم": a.department, "المسمى الوظيفي": a.jobTitle,
+        "الهاتف": a.phone, "النصاب": a.quota, "عدد الملفات": assigned.length, "مجموع حجم العينة": sampleSum
+      };
+    });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(filesExport), "كشف تسليم الدرجات");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(auditorsExport), "المدققات والانصبة");
+    XLSX.writeFile(wb, `ItqanHub_Archive_${term.replace(/\s+/g, "_")}.xlsx`);
+    closeModal("archiveModal");
+  }
+
+  function exportArchivePDF() {
+    const term = document.getElementById("archiveTermName").value.trim() || currentTermName || "Archive";
+    document.getElementById("printTitle").textContent = `أرشيف Itqan Hub — ${term}`;
+    document.getElementById("printMeta").textContent = `تاريخ التصدير: ${new Date().toLocaleDateString("ar-BH")} | عدد الملفات: ${auditFiles.length} | عدد المدققات: ${auditors.length}`;
+    closeModal("archiveModal");
+    window.print();
   }
 
   function updateCourseFilter() {
@@ -323,7 +451,6 @@
     const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
     const courseF = document.getElementById("courseFilter").value;
     const assignF = document.getElementById("assignFilter").value;
-
     document.getElementById("statTotal").textContent = auditFiles.length;
     document.getElementById("statUnassigned").textContent = auditFiles.filter(f => !f.auditor).length;
     document.getElementById("statDelivered").textContent = auditFiles.filter(f => f.delivered).length;
@@ -344,14 +471,9 @@
         .join("");
       return `
         <tr>
-          <td>${i + 1}</td>
-          <td>${esc(f.courseName)}</td>
-          <td><strong>${esc(f.courseCode)}</strong></td>
-          <td>${esc(f.section)}</td>
-          <td>${f.studentsCount ?? 0}</td>
-          <td>${f.sampleSize ?? 0}</td>
-          <td>${esc(f.level)}</td>
-          <td>${esc(f.teacher)}</td>
+          <td>${i + 1}</td><td>${esc(f.courseName)}</td><td><strong>${esc(f.courseCode)}</strong></td>
+          <td>${esc(f.section)}</td><td>${f.studentsCount ?? 0}</td><td>${f.sampleSize ?? 0}</td>
+          <td>${esc(f.level)}</td><td>${esc(f.teacher)}</td>
           <td><input type="checkbox" ${f.delivered ? "checked" : ""} onchange="updateFileField('${f.id}', {delivered:this.checked})" /></td>
           <td><select onchange="updateFileField('${f.id}', {auditor:this.value})">${opts}</select></td>
           <td><input type="checkbox" ${f.audited ? "checked" : ""} onchange="updateFileField('${f.id}', {audited:this.checked})" /></td>
@@ -366,22 +488,11 @@
       const sampleSum = assigned.reduce((sum, f) => sum + Number(f.sampleSize || 0), 0);
       return `
         <tr>
-          <td>${i + 1}</td>
-          <td><strong>${esc(a.name)}</strong></td>
-          <td>${esc(a.department)}</td>
-          <td>${esc(a.jobTitle)}</td>
-          <td>${esc(a.phone)}</td>
-          <td>${a.quota ?? 0}</td>
-          <td>${assigned.length}</td>
-          <td>${sampleSum}</td>
+          <td>${i + 1}</td><td><strong>${esc(a.name)}</strong></td><td>${esc(a.department)}</td>
+          <td>${esc(a.jobTitle)}</td><td>${esc(a.phone)}</td><td>${a.quota ?? 0}</td>
+          <td>${assigned.length}</td><td>${sampleSum}</td>
         </tr>`;
     }).join("");
-  }
-
-  function exportExcel() {
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(auditFiles), "كشف تسليم الدرجات");
-    XLSX.writeFile(wb, "ItqanHub_Audit_Export.xlsx");
   }
 
   function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
