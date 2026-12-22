@@ -1273,13 +1273,13 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
   const firebaseConfig = {
-    apiKey: "YOUR_FIREBASE_API_KEY",
-    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-    databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.europe-west1.firebasedatabase.app",
-    projectId: "YOUR_PROJECT_ID",
-    storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
-    messagingSenderId: "997979683718",
-    appId: "1:997979683718:web:624f88d77178bb3c6fca07"
+    apiKey: "AIzaSyD6gBkzr_EVNqWr9tUiifg7YMthA1HiYJ0",
+    authDomain: "itqan-hub.firebaseapp.com",
+    projectId: "itqan-hub",
+    storageBucket: "itqan-hub.firebasestorage.app",
+    messagingSenderId: "208924840502",
+    appId: "1:208924840502:web:3f8b39f6ed281a8c7a7e97",
+    measurementId: "G-RECFTW7R6H"
   };
   const FALLBACK_DEFAULT_CODES = {
     amna: "amna2026",
@@ -3351,64 +3351,6 @@
 </head>
 <body>
   ${bodyHtml}
-
-  <script>
-    (function initSyncedHorizontalScrollbars() {
-      function setupWraps() {
-        document.querySelectorAll('.table-wrap').forEach(wrap => {
-          if (wrap.dataset.syncInit === '1') return;
-          const table = wrap.querySelector('table');
-          if (!table) return;
-          wrap.dataset.syncInit = '1';
-
-          const topBar = document.createElement('div');
-          topBar.className = 'top-scroll-sync no-print';
-          const spacer = document.createElement('div');
-          spacer.className = 'top-scroll-spacer';
-          topBar.appendChild(spacer);
-
-          wrap.parentNode.insertBefore(topBar, wrap);
-
-          let syncing = false;
-          const updateWidths = () => {
-            const scrollW = Math.max(table.scrollWidth, wrap.scrollWidth);
-            spacer.style.width = scrollW + 'px';
-            topBar.style.display = scrollW > wrap.clientWidth + 2 ? 'block' : 'none';
-          };
-
-          topBar.addEventListener('scroll', () => {
-            if (syncing) return;
-            syncing = true;
-            wrap.scrollLeft = topBar.scrollLeft;
-            syncing = false;
-          });
-
-          wrap.addEventListener('scroll', () => {
-            if (syncing) return;
-            syncing = true;
-            topBar.scrollLeft = wrap.scrollLeft;
-            syncing = false;
-          });
-
-          updateWidths();
-          if (window.ResizeObserver) {
-            const ro = new ResizeObserver(updateWidths);
-            ro.observe(wrap);
-            ro.observe(table);
-          }
-          window.addEventListener('resize', updateWidths);
-        });
-      }
-
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', setupWraps);
-      } else {
-        setupWraps();
-      }
-      setInterval(setupWraps, 1500);
-    })();
-  </script>
-
 </body>
 </html>`;
     const blob = new Blob(["\ufeff", docHtml], { type: "application/msword;charset=utf-8" });
@@ -3616,6 +3558,60 @@
     downloadWordDoc("التقرير الختامي", bodyHtml, `ItqanHub_Final_Report_${getTodayISO()}.doc`);
   }
 
+  (function initSyncedHorizontalScrollbars() {
+    function setupWraps() {
+      document.querySelectorAll('.table-wrap').forEach(wrap => {
+        if (wrap.dataset.syncInit === '1') return;
+        const table = wrap.querySelector('table');
+        if (!table) return;
+        wrap.dataset.syncInit = '1';
+
+        const topBar = document.createElement('div');
+        topBar.className = 'top-scroll-sync no-print';
+        const spacer = document.createElement('div');
+        spacer.className = 'top-scroll-spacer';
+        topBar.appendChild(spacer);
+
+        wrap.parentNode.insertBefore(topBar, wrap);
+
+        let syncing = false;
+        const updateWidths = () => {
+          const scrollW = Math.max(table.scrollWidth, wrap.scrollWidth);
+          spacer.style.width = scrollW + 'px';
+          topBar.style.display = scrollW > wrap.clientWidth + 2 ? 'block' : 'none';
+        };
+
+        topBar.addEventListener('scroll', () => {
+          if (syncing) return;
+          syncing = true;
+          wrap.scrollLeft = topBar.scrollLeft;
+          syncing = false;
+        });
+
+        wrap.addEventListener('scroll', () => {
+          if (syncing) return;
+          syncing = true;
+          topBar.scrollLeft = wrap.scrollLeft;
+          syncing = false;
+        });
+
+        updateWidths();
+        if (window.ResizeObserver) {
+          const ro = new ResizeObserver(updateWidths);
+          ro.observe(wrap);
+          ro.observe(table);
+        }
+        window.addEventListener('resize', updateWidths);
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', setupWraps);
+    } else {
+      setupWraps();
+    }
+    setInterval(setupWraps, 1500);
+  })();
 </script>
 </body>
 </html>
