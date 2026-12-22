@@ -423,17 +423,16 @@
     <div class="form-group">
       <label for="newTeacherDept">القسم</label>
       <select id="newTeacherDept">
-        <option value="العلوم التجارية">العلوم التجارية</option>
-        <option value="الرياضيات">الرياضيات</option>
-        <option value="اللغة العربية">اللغة العربية</option>
+        <option value="المواد التجارية">المواد التجارية</option>
         <option value="اللغة الإنجليزية">اللغة الإنجليزية</option>
         <option value="العلوم">العلوم</option>
-        <option value="المواد الاجتماعية">المواد الاجتماعية</option>
+        <option value="الاجتماعيات">الاجتماعيات</option>
+        <option value="اللغة العربية">اللغة العربية</option>
+        <option value="الرياضيات">الرياضيات</option>
         <option value="التربية الإسلامية">التربية الإسلامية</option>
-        <option value="المواد الاختيارية">المواد الاختيارية</option>
-        <option value="التربية الرياضية">التربية الرياضية</option>
         <option value="الحاسوب">الحاسوب</option>
-        <option value="عام">عام</option>
+        <option value="التربية الرياضية">التربية الرياضية</option>
+        <option value="المواد الاختيارية">المواد الاختيارية</option>
       </select>
     </div>
     <div class="form-group">
@@ -677,13 +676,8 @@
   function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
 
   function inferDepartment(courseCode, courseName, explicitDept) {
-    if (explicitDept) return normalizeDeptName(explicitDept);
-    const s = `${courseCode} ${courseName}`.toLowerCase();
-    if (s.includes("ريض") || s.includes("math")) return "الرياضيات";
-    if (s.includes("bus") || s.includes("cpd") || s.includes("قصد") || s.includes("تام") || s.includes("تج")) return "العلوم التجارية";
-    if (s.includes("عرب") || s.includes("لغة")) return "اللغة العربية";
-    if (s.includes("انج") || s.includes("eng")) return "اللغة الإنجليزية";
-    return "عام";
+    const raw = String(explicitDept || courseName || "").trim();
+    return normalizeDeptName(raw);
   }
 
   function isExcludedRole(a) {
@@ -1356,7 +1350,9 @@
 
   function normalizeDeptName(d) {
     const s = String(d || "عام").trim();
-    if (s === "اجتماعيات" || s === "الاجتماعيات" || s === "اجتماعيات ") return "المواد الاجتماعية";
+    if (s === "اللغة الانجليزية") return "اللغة الإنجليزية";
+    if (s === "التربية الاسلامية") return "التربية الإسلامية";
+    if (s === "العلوم التجارية" || s === "خدمة مجتمع") return "المواد التجارية";
     return s || "عام";
   }
 
