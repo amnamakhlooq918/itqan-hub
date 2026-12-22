@@ -26,7 +26,7 @@
     .login-box { max-width: 450px; margin: 40px auto; }
     .form-group { margin-bottom: 12px; }
     label { display: block; font-weight: 700; margin-bottom: 4px; font-size: 0.88rem; }
-    input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.88rem; background: #fff; }
+    input, select, textarea { width: 100%; padding: 7px 9px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.84rem; background: #fff; }
     textarea { min-height: 84px; resize: vertical; }
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 12px; border: none; border-radius: 8px; font-size: 0.82rem; font-weight: 700; cursor: pointer; text-decoration: none; }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -46,10 +46,19 @@
     .tab-btn { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: #fff; font-weight: 700; cursor: pointer; font-size: 0.85rem; }
     .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 9px; margin-bottom: 10px; }
-    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
-    table { width: 100%; border-collapse: collapse; min-width: 1580px; background: #fff; }
-    th, td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: right; font-size: 0.8rem; vertical-align: middle; }
+
+    /* Dual synchronized horizontal scrollbars (top + bottom) */
+    .top-scroll { overflow-x: auto; overflow-y: hidden; border: 1px solid var(--border); border-bottom: none; border-radius: 10px 10px 0 0; background: #f1f5f9; height: 16px; }
+    .top-scroll-inner { height: 1px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 0 0 10px 10px; }
+    .table-wrap.solo { border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; min-width: 1520px; background: #fff; }
+    th, td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: right; font-size: 0.79rem; vertical-align: middle; }
     th { background: var(--primary-light); color: var(--primary); font-weight: 800; white-space: nowrap; }
+
+    .cell-stack { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .date-sub { width: 124px; font-size: 0.73rem !important; padding: 3px 5px !important; }
+
     .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
     .pill-ok { background: #e6fffa; color: #234e52; }
     .pill-warn { background: #fefcbf; color: #744210; }
@@ -65,7 +74,7 @@
     .print-header, .print-footer { display: none; }
     @media print {
       body { background: #fff; padding: 0; }
-      header, .toolbar, .tabs, .filters, .no-print, .modal-backdrop { display: none !important; }
+      header, .toolbar, .tabs, .filters, .no-print, .top-scroll, .modal-backdrop { display: none !important; }
       .print-header { display: block; border-bottom: 2px solid var(--primary); padding-bottom: 8px; margin-bottom: 12px; }
       .print-footer { display: block; border-top: 1px solid var(--border); padding-top: 8px; margin-top: 14px; font-size: 0.8rem; color: var(--muted); }
       .card { border: none; box-shadow: none; padding: 0; }
@@ -116,6 +125,10 @@
       </div>
       <div class="toolbar-group no-print">
         <button class="btn btn-primary" id="smartAssignBtn" onclick="smartAssignAuditors()">توزيع مبدئي ذكي</button>
+        <label class="btn btn-outline" style="cursor:pointer; margin:0;" title="السماح بإسناد ملف لمدققة مستثناة (أولى/منسقة/لجنة) مع بقاء منع نفس القسم">
+          <input type="checkbox" id="exceptionalOverrideToggle" onchange="onExceptionalToggle()" style="width:auto; margin-left:5px;" />
+          وضع استثنائي (إدراج مستثناة)
+        </label>
         <button class="btn btn-accent" onclick="openModal('archiveModal')">أرشفة الفصل</button>
         <button class="btn btn-success" id="importTermBtn" onclick="openModal('newTermModal')">استيراد فصل جديد</button>
         <button class="btn btn-warning" id="flushBtn" onclick="openModal('flushModal')">تصفير قاعدة البيانات</button>
@@ -149,20 +162,34 @@
         <select id="stageFilter" onchange="renderFilesTable()">
           <option value="all">جميع الحالات</option>
           <option value="unassigned">بدون مدققة</option>
-          <option value="ready_audit">جاهز للتدقيق</option>
+          <option value="ready_audit">جاهز للتدقيق (تم التسليم + مدققة)</option>
+          <option value="pending_delivery">بانتظار التسليم</option>
           <option value="issues">نواقص / أخطاء</option>
           <option value="ready_approve">جاهز للاعتماد</option>
           <option value="approved">تم الاعتماد</option>
         </select>
+        <input type="text" id="exceptionalReasonInput" class="hidden" placeholder="سبب الوضع الاستثنائي (إلزامي عند إسناد مستثناة)..." />
       </div>
-      <div class="table-wrap">
-        <table>
+
+      <div class="top-scroll" id="filesTopScroll"><div class="top-scroll-inner" id="filesTopScrollInner"></div></div>
+      <div class="table-wrap" id="filesTableWrap">
+        <table id="filesTable">
           <thead>
             <tr>
-              <th>#</th><th>المقرر</th><th>الرمز</th><th>الشعبة</th><th>القسم</th><th>العينة</th>
-              <th>التسليم</th><th>تاريخ التسليم</th><th>المدققة (بدون نفس القسم)</th>
-              <th>تم التدقيق</th><th>تاريخ التدقيق</th><th>حالة الملف</th><th>تفاصيل النقص/الخطأ</th>
-              <th>تم التصحيح/الاستكمال</th><th>اعتماد الملف</th><th>تاريخ الاعتماد</th>
+              <th>#</th>
+              <th>المقرر</th>
+              <th>الرمز</th>
+              <th>الشعبة</th>
+              <th>القسم</th>
+              <th>معلمة المقرر</th>
+              <th>العينة</th>
+              <th>التسليم / التاريخ</th>
+              <th>المدققة (مستثناة من القسم واللجنة)</th>
+              <th>التدقيق / التاريخ</th>
+              <th>حالة الملف</th>
+              <th>تفاصيل النقص/الخطأ</th>
+              <th>تم التصحيح/الاستكمال</th>
+              <th>الاعتماد / التاريخ</th>
             </tr>
           </thead>
           <tbody id="filesBody"></tbody>
@@ -172,12 +199,19 @@
 
     <!-- 2. Auditors Tab -->
     <div id="view-auditors" class="card hidden">
-      <div class="table-wrap">
-        <table style="min-width:1050px;">
+      <div class="toolbar no-print">
+        <div class="toolbar-group">
+          <span style="font-size:0.84rem; color:var(--muted);">
+            يمكنكِ تحديد استثناء إضافي (معلمة أولى / منسقة / لجنة التدقيق) لأي اسم لعدم إسناد ملفات له في التوزيع الذكي.
+          </span>
+        </div>
+      </div>
+      <div class="table-wrap solo">
+        <table style="min-width:1180px;">
           <thead>
             <tr>
               <th>#</th><th>الاسم الرباعي</th><th>القسم</th><th>المسمى</th><th>الهاتف</th>
-              <th>النصاب</th><th>الملفات المسندة</th><th>مجموع العينة</th><th>الحالة</th>
+              <th>النصاب</th><th>استثناء (أولى/منسقة/لجنة)</th><th>الملفات المسندة</th><th>مجموع العينة</th><th>الحالة</th>
             </tr>
           </thead>
           <tbody id="auditorsBody"></tbody>
@@ -202,12 +236,13 @@
           <button class="btn btn-accent" onclick="window.print()">طباعة / حفظ PDF</button>
         </div>
       </div>
-      <div class="table-wrap">
-        <table style="min-width:1100px;">
+      <div class="top-scroll" id="reportTopScroll"><div class="top-scroll-inner" id="reportTopScrollInner"></div></div>
+      <div class="table-wrap" id="reportTableWrap">
+        <table id="reportTable" style="min-width:1150px;">
           <thead>
             <tr>
-              <th>#</th><th>المقرر</th><th>الرمز</th><th>الشعبة</th><th>القسم</th><th>المدرس</th>
-              <th>المدققة</th><th>حالة الملف</th><th>تاريخ التسليم</th><th>تاريخ التدقيق</th><th>تاريخ الاعتماد</th>
+              <th>#</th><th>المقرر</th><th>الرمز</th><th>الشعبة</th><th>القسم</th><th>معلمة المقرر</th>
+              <th>المدققة</th><th>حالة التدقيق</th><th>تاريخ التسليم</th><th>تاريخ التدقيق</th><th>تاريخ الاعتماد</th>
             </tr>
           </thead>
           <tbody id="reportBody"></tbody>
@@ -275,7 +310,7 @@
     <div id="view-users" class="card hidden">
       <h3 style="color:var(--primary); margin-bottom:8px;">إدارة المستخدمين والصلاحيات من الموقع</h3>
       <p style="color:var(--muted); font-size:0.84rem; margin-bottom:12px;">
-        إضافة، إيقاف، أو حذف صلاحية المستخدم يتم فوراً من هنا (عبر <code>users_roles</code>). ملاحظة: حذف الحساب نهائياً من خادم Firebase Auth يتطلب صلاحية سيرفر/Console، لكن إيقاف صلاحيته هنا يمنعه فوراً من النظام.
+        إضافة، إيقاف، أو حذف صلاحية المستخدم يتم فوراً من هنا (عبر <code>users_roles</code>). ملاحظة: حذف الحساب نهائياً من خادم Firebase Auth يتطلب Console أو سيرفر/Functions، لكن إيقاف صلاحيته هنا يمنعه فوراً من النظام.
       </p>
       <div class="grid-2" style="margin-bottom:12px;">
         <input type="email" id="newUserEmail" placeholder="البريد الإلكتروني (جيميل أو الوزارة)" />
@@ -287,7 +322,7 @@
         </select>
       </div>
       <button class="btn btn-success" style="margin-bottom:14px;" onclick="addRoleUser()">إضافة / تفعيل المستخدم</button>
-      <div class="table-wrap">
+      <div class="table-wrap solo">
         <table style="min-width:750px;">
           <thead>
             <tr><th>البريد الإلكتروني</th><th>الدور</th><th>الحالة</th><th>إجراءات</th></tr>
@@ -358,7 +393,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
   const firebaseConfig = {
-   apiKey: "AIzaSyD6gBkzr_EVNqWr9tUiifg7YMthA1HiYJ0",
+    apiKey: "AIzaSyD6gBkzr_EVNqWr9tUiifg7YMthA1HiYJ0",
   authDomain: "itqan-hub.firebaseapp.com",
   projectId: "itqan-hub",
   storageBucket: "itqan-hub.firebasestorage.app",
@@ -383,6 +418,18 @@
 
   const todayISO = () => new Date().toISOString().slice(0, 10);
   document.getElementById("reportDate").value = todayISO();
+
+  function syncDualScroll(topId, wrapId, innerId, tableId) {
+    const top = document.getElementById(topId);
+    const wrap = document.getElementById(wrapId);
+    const inner = document.getElementById(innerId);
+    const table = document.getElementById(tableId);
+    if (!top || !wrap || !inner || !table) return;
+    inner.style.width = table.scrollWidth + "px";
+    let lock = false;
+    top.onscroll = () => { if (!lock) { lock = true; wrap.scrollLeft = top.scrollLeft; lock = false; } };
+    wrap.onscroll = () => { if (!lock) { lock = true; top.scrollLeft = wrap.scrollLeft; lock = false; } };
+  }
 
   auth.onAuthStateChanged(async (user) => {
     unsubs.forEach(fn => fn && fn());
@@ -480,6 +527,10 @@
       document.getElementById("view-" + t).classList.toggle("hidden", t !== tab);
       document.getElementById("tab-" + t).classList.toggle("active", t === tab);
     });
+    setTimeout(() => {
+      syncDualScroll("filesTopScroll", "filesTableWrap", "filesTopScrollInner", "filesTable");
+      syncDualScroll("reportTopScroll", "reportTableWrap", "reportTopScrollInner", "reportTable");
+    }, 30);
   }
   function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
   function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
@@ -494,19 +545,34 @@
     return "عام";
   }
 
+  function isExcludedRole(a) {
+    if (a.excluded) return true;
+    const t = `${a.jobTitle || ""} ${a.role || ""} ${a.notes || ""}`.toLowerCase();
+    return t.includes("أولى") || t.includes("اولى") || t.includes("منسق") || t.includes("لجنة") || t.includes("تدقيق");
+  }
+
   function isReadyForApproval(f) {
-    const st = f.auditStatus || "بدون أخطاء";
-    if (st === "بدون أخطاء") return Boolean(f.audited);
-    return Boolean(f.audited && f.corrected);
+    if (!f.audited) return false;
+    const st = f.auditStatus || "غير مدقق";
+    if (st === "غير مدقق") return false;
+    if (st === "بدون أخطاء") return true;
+    return Boolean(f.corrected);
   }
 
   function getFileStage(f) {
     if (f.approved) return "approved";
     if (!f.auditor) return "unassigned";
-    const st = f.auditStatus || "بدون أخطاء";
-    if (f.audited && st !== "بدون أخطاء" && !f.corrected) return "issues";
+    if (!f.delivered) return "pending_delivery";
+    if (!f.audited) return "ready_audit";
+    const st = f.auditStatus || "غير مدقق";
+    if (st !== "بدون أخطاء" && !f.corrected) return "issues";
     if (isReadyForApproval(f)) return "ready_approve";
     return "ready_audit";
+  }
+
+  function getAuditStatusLabel(f) {
+    if (!f.audited) return "غير مدقق";
+    return f.auditStatus || "غير مدقق";
   }
 
   function renderAll() {
@@ -537,36 +603,71 @@
 
   async function handleDeliveryChange(id, checked) {
     const patch = { delivered: checked };
-    if (checked) patch.deliveryDate = todayISO();
+    if (checked && !auditFiles.find(x => x.id === id)?.deliveryDate) patch.deliveryDate = todayISO();
     await updateFileField(id, patch);
+  }
+
+  function isExceptionalEnabled() {
+    return Boolean(document.getElementById("exceptionalOverrideToggle")?.checked);
+  }
+
+  function onExceptionalToggle() {
+    const enabled = isExceptionalEnabled();
+    document.getElementById("exceptionalReasonInput").classList.toggle("hidden", !enabled);
+    renderFilesTable();
   }
 
   async function handleAuditorChange(id, auditorName) {
     const f = auditFiles.find(x => x.id === id);
     const aud = auditors.find(a => a.name === auditorName);
-    if (f && aud && aud.department && f.department && aud.department === f.department) {
-      alert("لا يمكن إسناد ملف من قسم (" + f.department + ") إلى مدققة من نفس القسم.");
-      renderFilesTable();
-      return;
+    if (f && aud) {
+      if (aud.department && f.department && aud.department === f.department) {
+        alert("لا يمكن إسناد ملف من قسم (" + f.department + ") إلى مدققة من نفس القسم.");
+        renderFilesTable();
+        return;
+      }
+      if (isExcludedRole(aud)) {
+        if (!isExceptionalEnabled()) {
+          alert("هذا الاسم مستثنى (معلمة أولى / منسقة / عضو لجنة تدقيق). فعّلي «وضع استثنائي» لإدراجه.");
+          renderFilesTable();
+          return;
+        }
+        const reason = (document.getElementById("exceptionalReasonInput").value || "").trim();
+        if (!reason) {
+          alert("يرجى كتابة سبب الوضع الاستثنائي قبل إسناد الملف لاسم مستثنى.");
+          renderFilesTable();
+          return;
+        }
+        await updateFileField(id, { auditor: auditorName, exceptionalOverride: true, exceptionalReason: reason });
+        return;
+      }
     }
-    await updateFileField(id, { auditor: auditorName });
+    await updateFileField(id, { auditor: auditorName, exceptionalOverride: false, exceptionalReason: "" });
   }
 
   async function handleAuditedChange(id, checked) {
+    const f = auditFiles.find(x => x.id === id);
     const patch = { audited: checked };
-    if (checked) patch.auditDate = todayISO();
+    if (checked) {
+      if (!f?.auditDate) patch.auditDate = todayISO();
+      if (!f?.auditStatus || f.auditStatus === "غير مدقق") patch.auditStatus = "بدون أخطاء";
+    } else {
+      patch.auditStatus = "غير مدقق";
+      patch.corrected = false;
+      patch.approved = false;
+    }
     await updateFileField(id, patch);
   }
 
   async function handleApprovedChange(id, checked) {
     const f = auditFiles.find(x => x.id === id);
     if (checked && !isReadyForApproval(f)) {
-      alert("لا يمكن اعتماد الملف قبل تسجيل تصحيح الخطأ أو استكمال النواقص.");
+      alert("لا يمكن اعتماد الملف قبل تدقيقه وتسجيل تصحيح الخطأ أو استكمال النواقص.");
       renderFilesTable();
       return;
     }
     const patch = { approved: checked };
-    if (checked) patch.approvalDate = todayISO();
+    if (checked && !f?.approvalDate) patch.approvalDate = todayISO();
     await updateFileField(id, patch);
   }
 
@@ -583,13 +684,21 @@
     });
 
     document.getElementById("filesBody").innerHTML = filtered.map((f, i) => {
-      const eligibleAuditors = auditors.filter(a => !a.department || !f.department || a.department !== f.department);
+      const allowExcluded = isExceptionalEnabled();
+      const eligibleAuditors = auditors.filter(a => {
+        if (a.department && f.department && a.department === f.department) return false;
+        if (!allowExcluded && isExcludedRole(a) && a.name !== f.auditor) return false;
+        return true;
+      });
       const opts = ['<option value="">— اختر —</option>']
-        .concat(eligibleAuditors.map(a => `<option value="${esc(a.name)}" ${f.auditor === a.name ? "selected" : ""}>${esc(a.name)} (${esc(a.department)})</option>`))
+        .concat(eligibleAuditors.map(a => {
+          const tag = isExcludedRole(a) ? " — استثناء" : "";
+          return `<option value="${esc(a.name)}" ${f.auditor === a.name ? "selected" : ""}>${esc(a.name)} (${esc(a.department)}${tag})</option>`;
+        }))
         .join("");
 
-      const st = f.auditStatus || "بدون أخطاء";
-      const hasIssues = st !== "بدون أخطاء";
+      const st = f.audited ? (f.auditStatus || "بدون أخطاء") : "غير مدقق";
+      const hasIssues = f.audited && st !== "بدون أخطاء" && st !== "غير مدقق";
       const canApprove = isReadyForApproval(f);
 
       return `
@@ -599,32 +708,55 @@
           <td><strong>${esc(f.courseCode)}</strong></td>
           <td>${esc(f.section)}</td>
           <td>${esc(f.department)}</td>
+          <td>${esc(f.teacher || "—")}</td>
           <td>${f.sampleSize ?? 0}</td>
-          <td><input type="checkbox" ${f.delivered ? "checked" : ""} onchange="handleDeliveryChange('${f.id}', this.checked)" /></td>
-          <td><input type="date" value="${esc(f.deliveryDate || "")}" onchange="updateFileField('${f.id}', {deliveryDate:this.value})" style="width:128px;" /></td>
-          <td><select onchange="handleAuditorChange('${f.id}', this.value)" style="min-width:165px;">${opts}</select></td>
-          <td><input type="checkbox" ${f.audited ? "checked" : ""} onchange="handleAuditedChange('${f.id}', this.checked)" /></td>
-          <td><input type="date" value="${esc(f.auditDate || "")}" onchange="updateFileField('${f.id}', {auditDate:this.value})" style="width:128px;" /></td>
           <td>
-            <select onchange="updateFileField('${f.id}', {auditStatus:this.value, corrected: this.value==='بدون أخطاء' ? true : false})" style="min-width:145px;">
+            <div class="cell-stack">
+              <input type="checkbox" ${f.delivered ? "checked" : ""} onchange="handleDeliveryChange('${f.id}', this.checked)" />
+              <input type="date" class="date-sub" value="${esc(f.deliveryDate || "")}" onchange="updateFileField('${f.id}', {deliveryDate:this.value})" />
+            </div>
+          </td>
+          <td><select onchange="handleAuditorChange('${f.id}', this.value)" style="min-width:170px;">${opts}</select></td>
+          <td>
+            <div class="cell-stack">
+              <input type="checkbox" ${f.audited ? "checked" : ""} onchange="handleAuditedChange('${f.id}', this.checked)" />
+              <input type="date" class="date-sub" value="${esc(f.auditDate || "")}" onchange="updateFileField('${f.id}', {auditDate:this.value})" />
+            </div>
+          </td>
+          <td>
+            <select ${!f.audited ? "disabled" : ""} onchange="updateFileField('${f.id}', {auditStatus:this.value, corrected: this.value==='بدون أخطاء' ? true : false})" style="min-width:140px;">
+              <option value="غير مدقق" ${st==="غير مدقق"?"selected":""}>غير مدقق</option>
               <option value="بدون أخطاء" ${st==="بدون أخطاء"?"selected":""}>بدون أخطاء</option>
               <option value="نواقص" ${st==="نواقص"?"selected":""}>نواقص</option>
               <option value="أخطاء تغير الدرجة" ${st==="أخطاء تغير الدرجة"?"selected":""}>أخطاء تغير الدرجة</option>
               <option value="أخطاء لا تغير الدرجة" ${st==="أخطاء لا تغير الدرجة"?"selected":""}>أخطاء لا تغير الدرجة</option>
             </select>
           </td>
-          <td><input type="text" value="${esc(f.issueDetails || "")}" placeholder="${hasIssues ? "تفاصيل النقص/الخطأ..." : "—"}" ${!hasIssues ? "disabled" : ""} onchange="updateFileField('${f.id}', {issueDetails:this.value})" style="min-width:150px;" /></td>
+          <td><input type="text" value="${esc(f.issueDetails || "")}" placeholder="${hasIssues ? "تفاصيل النقص/الخطأ..." : "—"}" ${!hasIssues ? "disabled" : ""} onchange="updateFileField('${f.id}', {issueDetails:this.value})" style="min-width:145px;" /></td>
           <td><input type="checkbox" ${f.corrected ? "checked" : ""} ${!hasIssues ? "disabled" : ""} onchange="updateFileField('${f.id}', {corrected:this.checked})" /></td>
-          <td><input type="checkbox" ${f.approved ? "checked" : ""} ${(!canApprove && !f.approved) ? "disabled" : ""} onchange="handleApprovedChange('${f.id}', this.checked)" /></td>
-          <td><input type="date" value="${esc(f.approvalDate || "")}" onchange="updateFileField('${f.id}', {approvalDate:this.value})" style="width:128px;" /></td>
+          <td>
+            <div class="cell-stack">
+              <input type="checkbox" ${f.approved ? "checked" : ""} ${(!canApprove && !f.approved) ? "disabled" : ""} onchange="handleApprovedChange('${f.id}', this.checked)" />
+              <input type="date" class="date-sub" value="${esc(f.approvalDate || "")}" onchange="updateFileField('${f.id}', {approvalDate:this.value})" />
+            </div>
+          </td>
         </tr>`;
     }).join("");
+
+    syncDualScroll("filesTopScroll", "filesTableWrap", "filesTopScrollInner", "filesTable");
   }
 
   async function smartAssignAuditors() {
-    if (!auditors.length) return alert("يرجى استيراد قائمة المدققات والأنصبة أولاً.");
+    const allowExcluded = isExceptionalEnabled();
+    const reason = (document.getElementById("exceptionalReasonInput").value || "").trim();
+    if (allowExcluded && !reason) {
+      return alert("يرجى كتابة سبب الوضع الاستثنائي قبل تشغيل التوزيع الذكي مع المستثنيات.");
+    }
+    const eligible = auditors.filter(a => allowExcluded || !isExcludedRole(a));
+    if (!eligible.length) return alert("لا توجد مدققات مؤهلات بعد استثناء المعلمات الأوليات والمنسقات واللجنة.");
+
     const load = {};
-    auditors.forEach(a => load[a.name] = { count: 0, sample: 0 });
+    eligible.forEach(a => load[a.name] = { count: 0, sample: 0 });
     auditFiles.forEach(f => {
       if (f.auditor && load[f.auditor]) {
         load[f.auditor].count += 1;
@@ -635,7 +767,7 @@
     let assignedCount = 0;
     for (const f of auditFiles) {
       if (f.auditor) continue;
-      const candidates = auditors.filter(a => {
+      const candidates = eligible.filter(a => {
         if (a.department && f.department && a.department === f.department) return false;
         const quota = Number(a.quota || 0);
         return quota === 0 || load[a.name].count < quota;
@@ -643,12 +775,21 @@
       if (!candidates.length) continue;
       candidates.sort((a, b) => (load[a.name].count - load[b.name].count) || (load[a.name].sample - load[b.name].sample));
       const chosen = candidates[0];
-      await updateFileField(f.id, { auditor: chosen.name });
+      const isExc = isExcludedRole(chosen);
+      await updateFileField(f.id, {
+        auditor: chosen.name,
+        exceptionalOverride: isExc,
+        exceptionalReason: isExc ? reason : ""
+      });
       load[chosen.name].count += 1;
       load[chosen.name].sample += Number(f.sampleSize || 0);
       assignedCount++;
     }
-    alert(`تم التوزيع المبدئي الذكي لـ ${assignedCount} ملف مع منع تدقيق نفس القسم ومراعاة الأنصبة.`);
+    alert(`تم التوزيع المبدئي الذكي لـ ${assignedCount} ملف مع منع تدقيق نفس القسم واستثناء الفئات المستثناة.`);
+  }
+
+  async function toggleAuditorExclusion(id, checked) {
+    await db.collection("auditors").doc(id).update({ excluded: checked });
   }
 
   function renderAuditorsTable() {
@@ -656,12 +797,16 @@
       const assigned = auditFiles.filter(f => f.auditor === a.name);
       const sampleSum = assigned.reduce((s, f) => s + Number(f.sampleSize || 0), 0);
       const quota = Number(a.quota || 0);
-      const statusBadge = (quota && assigned.length >= quota)
-        ? '<span class="pill pill-warn">مكتمل النصاب</span>'
-        : '<span class="pill pill-ok">متاح</span>';
+      const excluded = isExcludedRole(a);
+      const statusBadge = excluded
+        ? '<span class="pill pill-err">مستثناة</span>'
+        : (quota && assigned.length >= quota)
+          ? '<span class="pill pill-warn">مكتمل النصاب</span>'
+          : '<span class="pill pill-ok">متاح</span>';
       return `<tr>
         <td>${i + 1}</td><td><strong>${esc(a.name)}</strong></td><td>${esc(a.department)}</td>
         <td>${esc(a.jobTitle)}</td><td>${esc(a.phone)}</td><td>${quota}</td>
+        <td><input type="checkbox" ${excluded ? "checked" : ""} onchange="toggleAuditorExclusion('${a.id}', this.checked)" /></td>
         <td>${assigned.length}</td><td>${sampleSum}</td><td>${statusBadge}</td>
       </tr>`;
     }).join("");
@@ -681,18 +826,19 @@
     document.getElementById("reportBody").innerHTML = rows.map((f, i) => `
       <tr>
         <td>${i + 1}</td><td>${esc(f.courseName)}</td><td>${esc(f.courseCode)}</td>
-        <td>${esc(f.section)}</td><td>${esc(f.department)}</td><td>${esc(f.teacher)}</td>
-        <td>${esc(f.auditor || "—")}</td><td>${esc(f.auditStatus || "بدون أخطاء")}</td>
+        <td>${esc(f.section)}</td><td>${esc(f.department)}</td><td>${esc(f.teacher || "—")}</td>
+        <td>${esc(f.auditor || "—")}</td><td>${esc(getAuditStatusLabel(f))}</td>
         <td>${esc(f.deliveryDate || "—")}</td><td>${esc(f.auditDate || "—")}</td><td>${esc(f.approvalDate || "—")}</td>
       </tr>`).join("");
+    syncDualScroll("reportTopScroll", "reportTableWrap", "reportTopScrollInner", "reportTable");
   }
 
   function exportReportExcel() {
     const type = document.getElementById("reportType").value;
     const rows = getReportRows().map((f, i) => ({
       "م": i + 1, "المقرر": f.courseName, "الرمز": f.courseCode, "الشعبة": f.section,
-      "القسم": f.department, "المدرس": f.teacher, "المدققة": f.auditor || "",
-      "حالة الملف": f.auditStatus || "بدون أخطاء", "تاريخ التسليم": f.deliveryDate || "",
+      "القسم": f.department, "معلمة المقرر": f.teacher || "", "المدققة": f.auditor || "",
+      "حالة التدقيق": getAuditStatusLabel(f), "تاريخ التسليم": f.deliveryDate || "",
       "تاريخ التدقيق": f.auditDate || "", "تاريخ الاعتماد": f.approvalDate || ""
     }));
     const wb = XLSX.utils.book_new();
@@ -713,7 +859,7 @@
       title = "المقررات بنواقص أو أخطاء";
       list = auditFiles.filter(f => getFileStage(f) === "issues");
     }
-    const lines = list.map((f, i) => `${i + 1}. ${f.courseCode} - شعبة ${f.section} (${f.teacher})${f.issueDetails ? " | ملاحظة: " + f.issueDetails : ""}`);
+    const lines = list.map((f, i) => `${i + 1}. ${f.courseCode} - شعبة ${f.section} (${f.teacher || "—"})${f.exceptionalOverride ? " [وضع استثنائي]" : ""}${f.issueDetails ? " | ملاحظة: " + f.issueDetails : ""}`);
     const msg = `نظام Itqan Hub — ${title} (${currentTermName})\nالعدد: ${list.length}\n\n` + (lines.join("\n") || "لا توجد مقررات حالياً.");
     document.getElementById("waText").textContent = msg;
     document.getElementById("waShareLink").href = "https://wa.me/?text=" + encodeURIComponent(msg);
@@ -767,7 +913,7 @@
       <h3>قائمة الملفات النهائية (المعلمات والمدققات)</h3>
       <table border="1" cellspacing="0" cellpadding="5" style="width:100%;border-collapse:collapse;font-size:12px;">
         <thead><tr><th>#</th><th>المقرر</th><th>الرمز</th><th>الشعبة</th><th>المعلمة</th><th>المدققة</th><th>حالة التدقيق</th><th>تاريخ الاعتماد</th></tr></thead>
-        <tbody>${auditFiles.map((f,i)=>`<tr><td>${i+1}</td><td>${esc(f.courseName)}</td><td>${esc(f.courseCode)}</td><td>${esc(f.section)}</td><td>${esc(f.teacher)}</td><td>${esc(f.auditor)}</td><td>${esc(f.auditStatus||"بدون أخطاء")}</td><td>${esc(f.approvalDate||"")}</td></tr>`).join("")}</tbody>
+        <tbody>${auditFiles.map((f,i)=>`<tr><td>${i+1}</td><td>${esc(f.courseName)}</td><td>${esc(f.courseCode)}</td><td>${esc(f.section)}</td><td>${esc(f.teacher)}</td><td>${esc(f.auditor)}</td><td>${esc(getAuditStatusLabel(f))}</td><td>${esc(f.approvalDate||"")}</td></tr>`).join("")}</tbody>
       </table>` : "";
 
     const bodyHtml = `
@@ -875,6 +1021,8 @@
         const courseName = String(r["اسم  المقرر"] || r["اسم المقرر"] || "").trim();
         const courseCode = String(r["رمز المقرر"] || "").trim();
         const dept = inferDepartment(courseCode, courseName, r["القسم"]);
+        const delivered = Boolean(r["التسليم"]);
+        const audited = Boolean(r["تم التدقيق"]);
         batch.set(db.collection("audit_files").doc("file_" + iGlobal), {
           rowIndex: iGlobal,
           courseName, courseCode,
@@ -883,15 +1031,15 @@
           studentsCount: Number(r["عدد الطالبات"] || 0),
           sampleSize: Number(r["حجم العينة"] || 0),
           level: String(r["المستوى"] || "").trim(),
-          teacher: String(r["مدرس المقرر"] || "").trim(),
-          delivered: Boolean(r["التسليم"]),
-          deliveryDate: r["التسليم"] ? todayISO() : "",
+          teacher: String(r["مدرس المقرر"] || r["معلمة المقرر"] || "").trim(),
+          delivered,
+          deliveryDate: delivered ? todayISO() : "",
           auditor: String(r["اسم المدققة"] || "").trim(),
-          audited: Boolean(r["تم التدقيق"]),
-          auditDate: r["تم التدقيق"] ? todayISO() : "",
-          auditStatus: "بدون أخطاء",
+          audited,
+          auditDate: audited ? todayISO() : "",
+          auditStatus: audited ? "بدون أخطاء" : "غير مدقق",
           issueDetails: "",
-          corrected: true,
+          corrected: audited,
           approved: false,
           approvalDate: ""
         });
@@ -903,13 +1051,17 @@
       const batch = db.batch();
       cleanAuditors.slice(i, i + 400).forEach((r, idx) => {
         const iGlobal = i + idx;
+        const jobTitle = String(r["المسمى الوظيفي"] || "").trim();
+        const lowerTitle = jobTitle.toLowerCase();
+        const excluded = lowerTitle.includes("أولى") || lowerTitle.includes("اولى") || lowerTitle.includes("منسق") || lowerTitle.includes("لجنة") || lowerTitle.includes("تدقيق");
         batch.set(db.collection("auditors").doc("auditor_" + iGlobal), {
           orderIndex: iGlobal,
           name: String(r["الاسم الرباعي"] || "").trim(),
           department: String(r["القسم"] || "").trim(),
-          jobTitle: String(r["المسمى الوظيفي"] || "").trim(),
+          jobTitle,
           phone: String(r["الهاتف"] || "").trim(),
-          quota: Number(r["النصاب"] || 0)
+          quota: Number(r["النصاب"] || 0),
+          excluded
         });
       });
       await batch.commit();
