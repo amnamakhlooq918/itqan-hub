@@ -86,8 +86,8 @@
 <header>
   <div class="header-inner">
     <div>
-      <h1>نظام متابعة التدقيق الداخلي للاختبارات</h1>
-      <p>Itqan Hub — إدارة الفصول، التوزيع الذكي، التقارير، الواتسب، والتقرير الختامي</p>
+      <h1>Itqan Hub منصة اتقان</h1>
+      <p>نظام ادارة التدقيق الداخلي</p>
     </div>
     <div class="sync-badge">
       <span class="sync-dot local" id="syncDot"></span>
@@ -136,12 +136,22 @@
       </div>
     </div>
 
+    <div class="card no-print" id="deptProgressCard" style="padding:10px 14px; margin-bottom:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <strong style="color:var(--primary); font-size:0.88rem;">نسبة إنجاز الأقسام (متابعة حية)</strong>
+        <button class="btn btn-outline" style="padding:3px 10px; font-size:0.78rem;" onclick="toggleDeptProgress()">إخفاء / إظهار</button>
+      </div>
+      <div id="deptProgressBody" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:8px; margin-top:8px;"></div>
+    </div>
+
     <div class="stats-grid">
       <div class="stat-card"><div>إجمالي الملفات</div><div class="value" id="statTotal">0</div></div>
       <div class="stat-card"><div>غير موزعة</div><div class="value" id="statUnassigned" style="color:var(--warning);">0</div></div>
       <div class="stat-card"><div>جاهز للتدقيق</div><div class="value" id="statReadyAudit" style="color:var(--accent);">0</div></div>
       <div class="stat-card"><div>جاهز للاعتماد</div><div class="value" id="statReadyApprove" style="color:var(--success);">0</div></div>
       <div class="stat-card"><div>نواقص / أخطاء</div><div class="value" id="statIssues" style="color:var(--danger);">0</div></div>
+      <div class="stat-card"><div>عدد الأخطاء</div><div class="value" id="statErrorsCount" style="color:#9b2c2c;">0</div></div>
+      <div class="stat-card"><div>معالجة أخطاء/نواقص</div><div class="value" id="statResolvedIssues" style="color:var(--success);">0</div></div>
       <div class="stat-card"><div>تم الاعتماد</div><div class="value" id="statApproved" style="color:var(--primary);">0</div></div>
     </div>
 
@@ -177,14 +187,13 @@
           <thead>
             <tr>
               <th>#</th>
-              <th>المقرر</th>
-              <th>الرمز</th>
-              <th>الشعبة</th>
               <th>القسم</th>
+              <th>رمز المقرر</th>
+              <th>الشعبة</th>
               <th>معلمة المقرر</th>
               <th>العينة</th>
               <th>التسليم / التاريخ</th>
-              <th>المدققة (مستثناة من القسم واللجنة)</th>
+              <th>المدققة</th>
               <th>التدقيق / التاريخ</th>
               <th>حالة الملف</th>
               <th>تفاصيل النقص/الخطأ</th>
@@ -204,6 +213,9 @@
           <span style="font-size:0.84rem; color:var(--muted);">
             يمكنكِ تحديد استثناء إضافي (معلمة أولى / منسقة / لجنة التدقيق) لأي اسم لعدم إسناد ملفات له في التوزيع الذكي.
           </span>
+        </div>
+        <div class="toolbar-group">
+          <button class="btn btn-success" id="addTeacherBtn" onclick="openModal('addTeacherModal')">+ إضافة معلمة</button>
         </div>
       </div>
       <div class="table-wrap solo">
@@ -268,15 +280,29 @@
 
     <!-- 5. Final Report Tab -->
     <div id="view-final" class="card hidden">
-      <h3 style="color:var(--primary); margin-bottom:10px;">إعداد التقرير الختامي</h3>
+      <h3 style="color:var(--primary); margin-bottom:10px;">إعداد التقرير الختامي (تحديث تلقائي للأخطاء المرصودة)</h3>
+      <div class="card" style="background:#f8fafc; margin-bottom:12px;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-bottom:8px;">
+          <strong>الأخطاء المرصودة حسب القسم (الأخطاء فقط — بدون احتساب النواقص)</strong>
+          <span id="finalErrorsSummary" class="pill pill-err">إجمالي الأخطاء: 0</span>
+        </div>
+        <div class="table-wrap solo">
+          <table style="min-width:640px;">
+            <thead>
+              <tr><th>#</th><th>القسم</th><th>عدد الملفات</th><th>عدد الأخطاء</th><th>نسبة الأخطاء</th></tr>
+            </thead>
+            <tbody id="finalDeptErrorsBody"></tbody>
+          </table>
+        </div>
+      </div>
       <div class="grid-2">
         <div class="form-group">
           <label>الهيدر (Header)</label>
-          <input type="text" id="finalHeader" placeholder="مثال: مملكة البحرين — وزارة التربية والتعليم — مدرسة الوفاء الثانوية" />
+          <input type="text" id="finalHeader" value="Kingdom of Bahrain — Ministry of Education — AlWafa Secondary School for Girls | Internal Audit Committee" />
         </div>
         <div class="form-group">
           <label>الفوتر (Footer)</label>
-          <input type="text" id="finalFooter" placeholder="مثال: لجنة التدقيق الداخلي — جميع الحقوق محفوظة" />
+          <input type="text" id="finalFooter" value="Internal Audit Committee — Final Audit Report | Confidential" />
         </div>
       </div>
       <div class="grid-2">
@@ -336,6 +362,41 @@
   </div>
 </div>
 
+<!-- Add Teacher Modal -->
+<div id="addTeacherModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <h3 style="color:var(--primary); margin-bottom:10px;">إضافة معلمة جديدة</h3>
+    <div class="form-group">
+      <label for="newTeacherName">اسم المعلمة الرباعي</label>
+      <input type="text" id="newTeacherName" placeholder="مثال: فاطمة أحمد..." />
+    </div>
+    <div class="form-group">
+      <label for="newTeacherDept">القسم</label>
+      <select id="newTeacherDept">
+        <option value="العلوم التجارية">العلوم التجارية</option>
+        <option value="الرياضيات">الرياضيات</option>
+        <option value="اللغة العربية">اللغة العربية</option>
+        <option value="اللغة الإنجليزية">اللغة الإنجليزية</option>
+        <option value="العلوم">العلوم</option>
+        <option value="المواد الاجتماعية">المواد الاجتماعية</option>
+        <option value="التربية الإسلامية">التربية الإسلامية</option>
+        <option value="المواد الاختيارية">المواد الاختيارية</option>
+        <option value="التربية الرياضية">التربية الرياضية</option>
+        <option value="الحاسوب">الحاسوب</option>
+        <option value="عام">عام</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="newTeacherQuota">النصاب (اختياري)</label>
+      <input type="number" id="newTeacherQuota" value="0" min="0" />
+    </div>
+    <div class="toolbar-group" style="justify-content:flex-end;">
+      <button class="btn btn-outline" onclick="closeModal('addTeacherModal')">إلغاء</button>
+      <button class="btn btn-success" onclick="saveNewTeacher()">حفظ المعلمة</button>
+    </div>
+  </div>
+</div>
+
 <!-- Archive Modal -->
 <div id="archiveModal" class="modal-backdrop hidden">
   <div class="modal-card">
@@ -356,9 +417,23 @@
 <div id="newTermModal" class="modal-backdrop hidden">
   <div class="modal-card">
     <h3 style="color:var(--primary); margin-bottom:10px;">استيراد فصل جديد</h3>
-    <div class="form-group">
-      <label for="newTermName">اسم الفصل الجديد</label>
-      <input type="text" id="newTermName" placeholder="مثال: الفصل الثاني 2026-2027" />
+    <div class="grid-2">
+      <div class="form-group">
+        <label for="newTermSemester">الفصل الدراسي</label>
+        <select id="newTermSemester">
+          <option value="الفصل الأول">الفصل الأول</option>
+          <option value="الفصل الثاني">الفصل الثاني</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="newTermYear">السنة الدراسية</label>
+        <select id="newTermYear">
+          <option value="2026-2027">2026-2027</option>
+          <option value="2027-2028">2027-2028</option>
+          <option value="2028-2029">2028-2029</option>
+          <option value="2029-2030">2029-2030</option>
+        </select>
+      </div>
     </div>
     <div class="import-box">
       <label>1. كشوف تسليم الدرجات (إلزامي)</label>
@@ -473,9 +548,23 @@
     document.getElementById("syncText").textContent = "متصل بالمزامنة الحية";
 
     const isSuper = currentRole === "super_admin";
+    const isCoord = currentRole === "coordinator";
+    const isViewer = currentRole === "principal" || currentRole === "assistant_principal";
+
     document.getElementById("tab-users").classList.toggle("hidden", !isSuper);
     document.getElementById("flushBtn").disabled = !isSuper;
     document.getElementById("importTermBtn").disabled = !isSuper;
+    const archiveBtn = document.querySelector('button[onclick="openModal(\'archiveModal\')"]');
+    if (archiveBtn) archiveBtn.disabled = !(isSuper);
+    document.getElementById("smartAssignBtn").disabled = isViewer;
+    document.getElementById("exceptionalOverrideToggle").disabled = isViewer;
+    const addTeacherBtn = document.getElementById("addTeacherBtn");
+    if (addTeacherBtn) addTeacherBtn.disabled = isViewer;
+    if (isCoord) {
+      document.getElementById("flushBtn").disabled = true;
+      document.getElementById("importTermBtn").disabled = true;
+      if (archiveBtn) archiveBtn.disabled = true;
+    }
 
     startListeners();
   });
@@ -547,8 +636,12 @@
 
   function isExcludedRole(a) {
     if (a.excluded) return true;
-    const t = `${a.jobTitle || ""} ${a.role || ""} ${a.notes || ""}`.toLowerCase();
-    return t.includes("أولى") || t.includes("اولى") || t.includes("منسق") || t.includes("لجنة") || t.includes("تدقيق");
+    const t = `${a.name || ""} ${a.jobTitle || ""} ${a.role || ""} ${a.notes || ""}`.toLowerCase();
+    return (
+      t.includes("أولى") || t.includes("اولى") || t.includes("معلمة أولى") ||
+      t.includes("منسق") || t.includes("منسقة") || t.includes("لجنة") ||
+      t.includes("تدقيق") || t.includes("جنات") || t.includes("مريم الحمادي")
+    );
   }
 
   function isReadyForApproval(f) {
@@ -581,7 +674,14 @@
     document.getElementById("statReadyAudit").textContent = auditFiles.filter(f => getFileStage(f) === "ready_audit").length;
     document.getElementById("statReadyApprove").textContent = auditFiles.filter(f => getFileStage(f) === "ready_approve").length;
     document.getElementById("statIssues").textContent = auditFiles.filter(f => getFileStage(f) === "issues").length;
+    document.getElementById("statErrorsCount").textContent = auditFiles.filter(f => isErrorStatus(f)).length;
+    document.getElementById("statResolvedIssues").textContent = auditFiles.filter(f => {
+      const st = f.audited ? (f.auditStatus || "") : "";
+      const hasIssueOrError = st === "نواقص" || st === "أخطاء تغير الدرجة" || st === "أخطاء لا تغير الدرجة";
+      return hasIssueOrError && Boolean(f.corrected);
+    }).length;
     document.getElementById("statApproved").textContent = auditFiles.filter(f => f.approved).length;
+    renderDeptProgress();
 
     renderFilesTable();
     renderAuditorsTable();
@@ -683,6 +783,7 @@
       return true;
     });
 
+    const isViewer = currentRole === "principal" || currentRole === "assistant_principal";
     document.getElementById("filesBody").innerHTML = filtered.map((f, i) => {
       const allowExcluded = isExceptionalEnabled();
       const eligibleAuditors = auditors.filter(a => {
@@ -704,19 +805,18 @@
       return `
         <tr>
           <td>${i + 1}</td>
-          <td>${esc(f.courseName)}</td>
-          <td><strong>${esc(f.courseCode)}</strong></td>
-          <td>${esc(f.section)}</td>
           <td>${esc(f.department)}</td>
+          <td><strong>${esc(f.courseCode)}</strong>${f.courseName ? " — " + esc(f.courseName) : ""}</td>
+          <td>${esc(f.section)}</td>
           <td>${esc(f.teacher || "—")}</td>
           <td>${f.sampleSize ?? 0}</td>
           <td>
             <div class="cell-stack">
-              <input type="checkbox" ${f.delivered ? "checked" : ""} onchange="handleDeliveryChange('${f.id}', this.checked)" />
+              <input type="checkbox" ${isViewer ? "disabled" : ""} ${f.delivered ? "checked" : ""} onchange="handleDeliveryChange('${f.id}', this.checked)" />
               <input type="date" class="date-sub" value="${esc(f.deliveryDate || "")}" onchange="updateFileField('${f.id}', {deliveryDate:this.value})" />
             </div>
           </td>
-          <td><select onchange="handleAuditorChange('${f.id}', this.value)" style="min-width:170px;">${opts}</select></td>
+          <td><select ${isViewer ? "disabled" : ""} onchange="handleAuditorChange('${f.id}', this.value)" style="min-width:170px;">${opts}</select></td>
           <td>
             <div class="cell-stack">
               <input type="checkbox" ${f.audited ? "checked" : ""} onchange="handleAuditedChange('${f.id}', this.checked)" />
@@ -768,6 +868,7 @@
     for (const f of auditFiles) {
       if (f.auditor) continue;
       const candidates = eligible.filter(a => {
+        if (!allowExcluded && isExcludedRole(a)) return false;
         if (a.department && f.department && a.department === f.department) return false;
         const quota = Number(a.quota || 0);
         return quota === 0 || load[a.name].count < quota;
@@ -871,15 +972,49 @@
     alert("تم نسخ رسالة الواتسب.");
   }
 
+  function isErrorStatus(f) {
+    if (!f.audited) return false;
+    const st = f.auditStatus || "";
+    return st === "أخطاء تغير الدرجة" || st === "أخطاء لا تغير الدرجة";
+  }
+
+  function computeDeptErrors() {
+    const map = {};
+    auditFiles.forEach(f => {
+      const dept = f.department || "عام";
+      if (!map[dept]) map[dept] = { dept, files: 0, errors: 0 };
+      map[dept].files += 1;
+      if (isErrorStatus(f)) map[dept].errors += 1;
+    });
+    return Object.values(map).sort((a, b) => a.dept.localeCompare(b.dept, "ar"));
+  }
+
+  function renderFinalErrorsTable() {
+    const rows = computeDeptErrors();
+    const totalFiles = auditFiles.length;
+    const totalErrors = rows.reduce((s, r) => s + r.errors, 0);
+    const pct = totalFiles ? Math.round((totalErrors / totalFiles) * 100) : 0;
+    const sumEl = document.getElementById("finalErrorsSummary");
+    if (sumEl) sumEl.textContent = `إجمالي الأخطاء: ${totalErrors} من ${totalFiles} (${pct}%) — بدون النواقص`;
+    const body = document.getElementById("finalDeptErrorsBody");
+    if (body) {
+      body.innerHTML = rows.map((r, i) => {
+        const rate = r.files ? Math.round((r.errors / r.files) * 100) : 0;
+        return `<tr><td>${i + 1}</td><td><strong>${esc(r.dept)}</strong></td><td>${r.files}</td><td>${r.errors}</td><td>${rate}%</td></tr>`;
+      }).join("");
+    }
+    return { rows, totalFiles, totalErrors, pct };
+  }
+
   function updateFinalReportLock() {
-    const total = auditFiles.length;
+    const { totalFiles, totalErrors, pct } = renderFinalErrorsTable();
     const approved = auditFiles.filter(f => f.approved).length;
-    const unlocked = total > 0 && approved === total;
+    const unlocked = totalFiles > 0 && approved === totalFiles;
     document.getElementById("btnGenWord").disabled = !unlocked;
     document.getElementById("btnGenPdf").disabled = !unlocked;
     document.getElementById("finalLockNotice").textContent = unlocked
-      ? `تم اعتماد جميع الملفات (${approved}/${total}). يمكنكِ الآن إنشاء التقرير الختامي.`
-      : `زر إنشاء التقرير الختامي مقفل حتى اعتماد جميع الملفات (المعتمد: ${approved} من ${total}).`;
+      ? `تم اعتماد جميع الملفات (${approved}/${totalFiles}). يمكنكِ الآن إنشاء التقرير الختامي (الأخطاء المرصودة: ${totalErrors} بنسبة ${pct}%).`
+      : `زر إنشاء التقرير الختامي مقفل حتى اعتماد جميع الملفات (المعتمد: ${approved} من ${totalFiles}).`;
   }
 
   function saveFinalDraftDebounced() {
@@ -909,23 +1044,32 @@
     const recs = document.getElementById("finalRecommendations").value || "—";
     const attachFiles = document.getElementById("attachFinalFiles").checked;
 
+    const { rows: deptRows, totalFiles, totalErrors, pct } = renderFinalErrorsTable();
+    const deptErrHtml = `
+      <h3>الأخطاء المرصودة حسب القسم (الأخطاء فقط — بدون النواقص): ${totalErrors} (${pct}%)</h3>
+      <table border="1" cellspacing="0" cellpadding="5" style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:14px;">
+        <thead><tr><th>#</th><th>القسم</th><th>عدد الملفات</th><th>عدد الأخطاء</th><th>نسبة الأخطاء</th></tr></thead>
+        <tbody>${deptRows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.dept)}</td><td>${r.files}</td><td>${r.errors}</td><td>${r.files?Math.round((r.errors/r.files)*100):0}%</td></tr>`).join("")}</tbody>
+      </table>`;
+
     const filesRowsHtml = attachFiles ? `
       <h3>قائمة الملفات النهائية (المعلمات والمدققات)</h3>
       <table border="1" cellspacing="0" cellpadding="5" style="width:100%;border-collapse:collapse;font-size:12px;">
-        <thead><tr><th>#</th><th>المقرر</th><th>الرمز</th><th>الشعبة</th><th>المعلمة</th><th>المدققة</th><th>حالة التدقيق</th><th>تاريخ الاعتماد</th></tr></thead>
-        <tbody>${auditFiles.map((f,i)=>`<tr><td>${i+1}</td><td>${esc(f.courseName)}</td><td>${esc(f.courseCode)}</td><td>${esc(f.section)}</td><td>${esc(f.teacher)}</td><td>${esc(f.auditor)}</td><td>${esc(getAuditStatusLabel(f))}</td><td>${esc(f.approvalDate||"")}</td></tr>`).join("")}</tbody>
+        <thead><tr><th>#</th><th>القسم</th><th>المقرر / الرمز</th><th>الشعبة</th><th>المعلمة</th><th>المدققة</th><th>حالة التدقيق</th><th>تاريخ الاعتماد</th></tr></thead>
+        <tbody>${auditFiles.map((f,i)=>`<tr><td>${i+1}</td><td>${esc(f.department)}</td><td>${esc(f.courseCode)} — ${esc(f.courseName)}</td><td>${esc(f.section)}</td><td>${esc(f.teacher)}</td><td>${esc(f.auditor)}</td><td>${esc(getAuditStatusLabel(f))}</td><td>${esc(f.approvalDate||"")}</td></tr>`).join("")}</tbody>
       </table>` : "";
 
     const bodyHtml = `
       <div dir="rtl" style="font-family:Tajawal,Arial,sans-serif;">
-        <div style="border-bottom:2px solid #1e3a5f;padding-bottom:8px;margin-bottom:14px;"><strong>${esc(header)}</strong></div>
-        <h2>التقرير الختامي للتدقيق الداخلي — ${esc(currentTermName)}</h2>
-        <p><strong>إجمالي الملفات المعتمدة:</strong> ${auditFiles.length}</p>
-        <h3>الملاحظات العامة</h3><p>${esc(notes).replace(/\n/g,"<br>")}</p>
-        <h3>أسباب الأخطاء والنواقص</h3><p>${esc(causes).replace(/\n/g,"<br>")}</p>
+        <div dir="ltr" style="border-bottom:2px solid #1e3a5f;padding-bottom:8px;margin-bottom:14px;font-size:12px;color:#1e3a5f;"><strong>${esc(header)}</strong></div>
+        <h2 style="text-align:center;">التقرير الختامي لعملية التدقيق الداخلي — ${esc(currentTermName)}</h2>
+        <p><strong>إجمالي الملفات المعتمدة:</strong> ${totalFiles}</p>
+        <h3>ملاحظات أثناء عملية التدقيق</h3><p>${esc(notes).replace(/\n/g,"<br>")}</p>
+        ${deptErrHtml}
+        <h3>أسباب الأخطاء المرصودة</h3><p>${esc(causes).replace(/\n/g,"<br>")}</p>
         <h3>التوصيات</h3><p>${esc(recs).replace(/\n/g,"<br>")}</p>
         ${filesRowsHtml}
-        <div style="border-top:1px solid #ccc;padding-top:8px;margin-top:18px;font-size:12px;color:#555;">${esc(footer)}</div>
+        <div dir="ltr" style="border-top:1px solid #1e3a5f;padding-top:8px;margin-top:18px;font-size:11px;color:#475569;">${esc(footer)}</div>
       </div>`;
 
     if (format === "word") {
@@ -999,8 +1143,59 @@
     }
   }
 
+  function toggleDeptProgress() {
+    const body = document.getElementById("deptProgressBody");
+    if (body) body.classList.toggle("hidden");
+  }
+
+  function renderDeptProgress() {
+    const body = document.getElementById("deptProgressBody");
+    if (!body) return;
+    const map = {};
+    auditFiles.forEach(f => {
+      const d = f.department || "عام";
+      if (!map[d]) map[d] = { total: 0, done: 0 };
+      map[d].total += 1;
+      if (f.approved || f.audited) map[d].done += 1;
+    });
+    const entries = Object.entries(map).sort((a, b) => a[0].localeCompare(b[0], "ar"));
+    body.innerHTML = entries.map(([dept, st]) => {
+      const pct = st.total ? Math.round((st.done / st.total) * 100) : 0;
+      return `<div style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:7px 9px;">
+        <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:700; margin-bottom:4px;">
+          <span>${esc(dept)}</span><span>${pct}% (${st.done}/${st.total})</span>
+        </div>
+        <div style="height:6px; background:#e2e8f0; border-radius:999px; overflow:hidden;">
+          <div style="height:100%; width:${pct}%; background:var(--primary);"></div>
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  async function saveNewTeacher() {
+    if (currentRole === "principal" || currentRole === "assistant_principal") return alert("لا توجد صلاحية للإضافة.");
+    const name = (document.getElementById("newTeacherName").value || "").trim();
+    const department = document.getElementById("newTeacherDept").value;
+    const quota = Number(document.getElementById("newTeacherQuota").value || 0);
+    if (!name) return alert("يرجى إدخال اسم المعلمة.");
+    const id = "auditor_manual_" + Date.now();
+    await db.collection("auditors").doc(id).set({
+      orderIndex: auditors.length + 1,
+      name,
+      department,
+      jobTitle: "معلمة",
+      phone: "",
+      quota,
+      excluded: false
+    });
+    document.getElementById("newTeacherName").value = "";
+    closeModal("addTeacherModal");
+  }
+
   async function executeNewTermImport() {
-    const termName = document.getElementById("newTermName").value.trim() || "فصل جديد";
+    const sem = document.getElementById("newTermSemester").value;
+    const yr = document.getElementById("newTermYear").value;
+    const termName = `${sem} ${yr}`;
     const filesInput = document.getElementById("newFilesInput").files[0];
     const auditorsInput = document.getElementById("newAuditorsInput").files[0];
     if (!filesInput || !auditorsInput) return alert("يرجى اختيار ملفي كشوف التسليم والمدققات والأنصبة معاً.");
