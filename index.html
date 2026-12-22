@@ -267,6 +267,10 @@
     <div id="view-whatsapp" class="card hidden">
       <div class="toolbar">
         <div class="toolbar-group">
+          <select id="waDeptFilter" style="width:auto;">
+            <option value="all">جميع الأقسام (للاعتماد)</option>
+          </select>
+          <button class="btn btn-primary" onclick="buildWhatsApp('received_auditors')">رسالة: مدققات تم استلام ملفاتهن</button>
           <button class="btn btn-accent" onclick="buildWhatsApp('ready_audit')">رسالة: مقررات جاهزة للتدقيق</button>
           <button class="btn btn-success" onclick="buildWhatsApp('ready_approve')">رسالة: مقررات جاهزة للاعتماد</button>
           <button class="btn btn-danger" onclick="buildWhatsApp('issues')">رسالة: مقررات بنواقص أو أخطاء</button>
@@ -298,12 +302,14 @@
       </div>
       <div class="grid-2">
         <div class="form-group">
-          <label>الهيدر (Header)</label>
-          <input type="text" id="finalHeader" value="Kingdom of Bahrain — Ministry of Education — AlWafa Secondary School for Girls | Internal Audit Committee" />
+          <label for="finalHeaderFile">صورة الهيدر (Header Image)</label>
+          <input type="file" id="finalHeaderFile" accept="image/*" onchange="handleReportImageUpload('header', this)" />
+          <img id="finalHeaderPreview" alt="Header Preview" style="max-height:70px; margin-top:6px; display:none; border:1px solid var(--border); border-radius:6px;" />
         </div>
         <div class="form-group">
-          <label>الفوتر (Footer)</label>
-          <input type="text" id="finalFooter" value="Internal Audit Committee — Final Audit Report | Confidential" />
+          <label for="finalFooterFile">صورة الفوتر (Footer Image)</label>
+          <input type="file" id="finalFooterFile" accept="image/*" onchange="handleReportImageUpload('footer', this)" />
+          <img id="finalFooterPreview" alt="Footer Preview" style="max-height:70px; margin-top:6px; display:none; border:1px solid var(--border); border-radius:6px;" />
         </div>
       </div>
       <div class="grid-2">
@@ -511,6 +517,8 @@
   let auditors = [];
   let roleUsers = [];
   let currentTermName = "غير محدد";
+  let finalHeaderImage = "";
+  let finalFooterImage = "";
   let draftTimer = null;
   let unsubs = [];
 
@@ -620,8 +628,8 @@
     unsubs.push(db.collection("final_report").doc("draft").onSnapshot(doc => {
       if (!doc.exists) return;
       const d = doc.data();
-      if (document.activeElement.id !== "finalHeader") document.getElementById("finalHeader").value = d.header || "";
-      if (document.activeElement.id !== "finalFooter") document.getElementById("finalFooter").value = d.footer || "";
+      if (d.headerImage) { finalHeaderImage = d.headerImage; const p = document.getElementById("finalHeaderPreview"); if (p) { p.src = d.headerImage; p.style.display = "block"; } }
+      if (d.footerImage) { finalFooterImage = d.footerImage; const p = document.getElementById("finalFooterPreview"); if (p) { p.src = d.footerImage; p.style.display = "block"; } }
       if (document.activeElement.id !== "finalNotes") document.getElementById("finalNotes").value = d.notes || "";
       if (document.activeElement.id !== "finalCauses") document.getElementById("finalCauses").value = d.causes || "";
       if (document.activeElement.id !== "finalRecommendations") document.getElementById("finalRecommendations").value = d.recommendations || "";
@@ -648,7 +656,7 @@
   function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
 
   function inferDepartment(courseCode, courseName, explicitDept) {
-    if (explicitDept) return String(explicitDept).trim();
+    if (explicitDept) return normalizeDeptName(explicitDept);
     const s = `${courseCode} ${courseName}`.toLowerCase();
     if (s.includes("ريض") || s.includes("math")) return "الرياضيات";
     if (s.includes("bus") || s.includes("cpd") || s.includes("قصد") || s.includes("تام") || s.includes("تج")) return "العلوم التجارية";
@@ -705,6 +713,7 @@
     }).length;
     document.getElementById("statApproved").textContent = auditFiles.filter(f => f.approved).length;
     renderDeptProgress();
+    syncWaDeptOptions();
 
     renderFilesTable();
     renderAuditorsTable();
@@ -734,6 +743,12 @@
   async function handleDeliveryChange(id, checked) {
     const patch = { delivered: checked };
     if (checked && !auditFiles.find(x => x.id === id)?.deliveryDate) patch.deliveryDate = todayISO();
+    if (!checked) {
+      patch.audited = false;
+      patch.auditStatus = "غير مدقق";
+      patch.corrected = false;
+      patch.approved = false;
+    }
     await updateFileField(id, patch);
   }
 
@@ -751,7 +766,7 @@
     const f = auditFiles.find(x => x.id === id);
     const aud = auditors.find(a => a.name === auditorName);
     if (f && aud) {
-      if (aud.department && f.department && aud.department === f.department) {
+      if (aud.department && f.department && normalizeDeptName(aud.department) === normalizeDeptName(f.department)) {
         alert("لا يمكن إسناد ملف من قسم (" + f.department + ") إلى مدققة من نفس القسم.");
         renderFilesTable();
         return;
@@ -777,6 +792,11 @@
 
   async function handleAuditedChange(id, checked) {
     const f = auditFiles.find(x => x.id === id);
+    if (checked && !f?.delivered) {
+      alert("لا يمكن تسجيل «تم التدقيق» قبل تأكيد استلام الملف (التسليم).");
+      renderFilesTable();
+      return;
+    }
     const patch = { audited: checked };
     if (checked) {
       if (!f?.auditDate) patch.auditDate = todayISO();
@@ -819,7 +839,7 @@
     document.getElementById("filesBody").innerHTML = filtered.map((f, i) => {
       const allowExcluded = isExceptionalEnabled();
       const eligibleAuditors = auditors.filter(a => {
-        if (a.department && f.department && a.department === f.department) return false;
+        if (a.department && f.department && normalizeDeptName(a.department) === normalizeDeptName(f.department)) return false;
         if (!allowExcluded && isExcludedRole(a) && a.name !== f.auditor) return false;
         return true;
       });
@@ -851,7 +871,7 @@
           <td><select ${isViewer ? "disabled" : ""} onchange="handleAuditorChange('${f.id}', this.value)" style="min-width:170px;">${opts}</select></td>
           <td>
             <div class="cell-stack">
-              <input type="checkbox" ${f.audited ? "checked" : ""} onchange="handleAuditedChange('${f.id}', this.checked)" />
+              <input type="checkbox" ${!f.delivered ? "disabled" : ""} ${f.audited ? "checked" : ""} onchange="handleAuditedChange('${f.id}', this.checked)" />
               <input type="date" class="date-sub" value="${esc(f.auditDate || "")}" onchange="updateFileField('${f.id}', {auditDate:this.value})" />
             </div>
           </td>
@@ -903,7 +923,7 @@
       if (f.auditor) continue;
       const candidates = eligible.filter(a => {
         if (!allowExcluded && isExcludedRole(a)) return false;
-        if (a.department && f.department && a.department === f.department) return false;
+        if (a.department && f.department && normalizeDeptName(a.department) === normalizeDeptName(f.department)) return false;
         const quota = Number(a.quota || 0);
         return quota === 0 || load[a.name].count < quota;
       });
@@ -929,7 +949,7 @@
     const body = document.getElementById("smartAssignPreviewBody");
     body.innerHTML = pendingSmartAssignments.map((item, idx) => {
       const opts = eligible
-        .filter(a => !(a.department && item.department && a.department === item.department))
+        .filter(a => !(a.department && item.department && normalizeDeptName(a.department) === normalizeDeptName(item.department)))
         .map(a => `<option value="${esc(a.name)}" ${a.name === item.auditor ? "selected" : ""}>${esc(a.name)} (${esc(a.department)})</option>`)
         .join("");
       return `<tr>
@@ -1019,21 +1039,55 @@
     XLSX.writeFile(wb, `ItqanHub_Report_${type}_${todayISO()}.xlsx`);
   }
 
+  function syncWaDeptOptions() {
+    const sel = document.getElementById("waDeptFilter");
+    if (!sel) return;
+    const prev = sel.value;
+    const depts = [...new Set([
+      ...auditFiles.map(f => normalizeDeptName(f.department)),
+      ...auditors.map(a => normalizeDeptName(a.department))
+    ])].sort((a, b) => a.localeCompare(b, "ar"));
+    sel.innerHTML = '<option value="all">جميع الأقسام (للاعتماد)</option>' + depts.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join("");
+    if (depts.includes(prev)) sel.value = prev;
+  }
+
   function buildWhatsApp(kind) {
-    let list = [];
-    let title = "";
-    if (kind === "ready_audit") {
-      title = "المقررات الجاهزة للتدقيق";
-      list = auditFiles.filter(f => getFileStage(f) === "ready_audit");
+    syncWaDeptOptions();
+    const deptFilter = document.getElementById("waDeptFilter")?.value || "all";
+    let msg = "";
+    if (kind === "received_auditors") {
+      const names = [...new Set(auditFiles.filter(f => f.delivered && f.auditor).map(f => f.auditor))];
+      msg = `نظام Itqan Hub — المدققات اللاتي تم استلام ملفاتهن (${currentTermName})
+العدد: ${names.length}
+
+` + (names.map((n, i) => `${i + 1}. ${n}`).join("
+") || "لا توجد مدققات مستلمة حالياً.");
+    } else if (kind === "ready_audit") {
+      const list = auditFiles.filter(f => getFileStage(f) === "ready_audit");
+      const lines = list.map((f, i) => `${i + 1}. ${f.courseCode} - شعبة ${f.section} (${f.teacher || "—"})${f.exceptionalOverride ? " [وضع استثنائي]" : ""}`);
+      msg = `نظام Itqan Hub — المقررات الجاهزة للتدقيق (${currentTermName})
+العدد: ${list.length}
+
+` + (lines.join("
+") || "لا توجد مقررات حالياً.");
     } else if (kind === "ready_approve") {
-      title = "المقررات الجاهزة للاعتماد";
-      list = auditFiles.filter(f => getFileStage(f) === "ready_approve");
+      const list = auditFiles.filter(f => getFileStage(f) === "ready_approve" && (deptFilter === "all" || normalizeDeptName(f.department) === deptFilter));
+      const scope = deptFilter === "all" ? "جميع الأقسام" : "قسم: " + deptFilter;
+      const lines = list.map((f, i) => `${i + 1}. ${f.courseCode} - شعبة ${f.section} (${f.teacher || "—"})`);
+      msg = `نظام Itqan Hub — المقررات الجاهزة للاعتماد — ${scope} (${currentTermName})
+العدد: ${list.length}
+
+` + (lines.join("
+") || "لا توجد مقررات حالياً.");
     } else {
-      title = "المقررات بنواقص أو أخطاء";
-      list = auditFiles.filter(f => getFileStage(f) === "issues");
+      const list = auditFiles.filter(f => getFileStage(f) === "issues");
+      const lines = list.map((f, i) => `${i + 1}. ${f.courseCode} - شعبة ${f.section} (${f.teacher || "—"}${f.issueDetails ? " | ملاحظة: " + f.issueDetails : ""})`);
+      msg = `نظام Itqan Hub — المقررات بنواقص أو أخطاء (${currentTermName})
+العدد: ${list.length}
+
+` + (lines.join("
+") || "لا توجد مقررات حالياً.");
     }
-    const lines = list.map((f, i) => `${i + 1}. ${f.courseCode} - شعبة ${f.section} (${f.teacher || "—"})${f.exceptionalOverride ? " [وضع استثنائي]" : ""}${f.issueDetails ? " | ملاحظة: " + f.issueDetails : ""}`);
-    const msg = `نظام Itqan Hub — ${title} (${currentTermName})\nالعدد: ${list.length}\n\n` + (lines.join("\n") || "لا توجد مقررات حالياً.");
     document.getElementById("waText").textContent = msg;
     document.getElementById("waShareLink").href = "https://wa.me/?text=" + encodeURIComponent(msg);
   }
@@ -1096,8 +1150,8 @@
 
   async function saveFinalDraft(showMsg) {
     await db.collection("final_report").doc("draft").set({
-      header: document.getElementById("finalHeader").value,
-      footer: document.getElementById("finalFooter").value,
+      headerImage: finalHeaderImage,
+      footerImage: finalFooterImage,
       notes: document.getElementById("finalNotes").value,
       causes: document.getElementById("finalCauses").value,
       recommendations: document.getElementById("finalRecommendations").value,
@@ -1107,10 +1161,30 @@
     if (showMsg) alert("تم حفظ مسودة التقرير الختامي.");
   }
 
+  function handleReportImageUpload(kind, input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const dataUrl = e.target.result;
+      if (kind === "header") {
+        finalHeaderImage = dataUrl;
+        const img = document.getElementById("finalHeaderPreview");
+        if (img) { img.src = dataUrl; img.style.display = "block"; }
+      } else {
+        finalFooterImage = dataUrl;
+        const img = document.getElementById("finalFooterPreview");
+        if (img) { img.src = dataUrl; img.style.display = "block"; }
+      }
+      saveFinalDraft(false);
+    };
+    reader.readAsDataURL(file);
+  }
+
   async function generateFinalReport(format) {
     await saveFinalDraft(false);
-    const header = document.getElementById("finalHeader").value || "Itqan Hub — التقرير الختامي";
-    const footer = document.getElementById("finalFooter").value || "لجنة التدقيق الداخلي";
+    const headerImgTag = finalHeaderImage ? `<img src="${finalHeaderImage}" style="max-width:100%;max-height:95px;object-fit:contain;" />` : "<strong>Itqan Hub — التقرير الختامي</strong>";
+    const footerImgTag = finalFooterImage ? `<img src="${finalFooterImage}" style="max-width:100%;max-height:70px;object-fit:contain;" />` : "لجنة التدقيق الداخلي";
     const notes = document.getElementById("finalNotes").value || "—";
     const causes = document.getElementById("finalCauses").value || "—";
     const recs = document.getElementById("finalRecommendations").value || "—";
@@ -1138,7 +1212,7 @@
 
     const bodyHtml = `
       <div dir="rtl" style="font-family:Tajawal,Arial,sans-serif;">
-        <div dir="ltr" style="border-bottom:2px solid #1e3a5f;padding-bottom:8px;margin-bottom:14px;font-size:12px;color:#1e3a5f;"><strong>${esc(header)}</strong></div>
+        <div style="border-bottom:2px solid #1e3a5f;padding-bottom:8px;margin-bottom:14px;text-align:center;">${headerImgTag}</div>
         <h2 style="text-align:center;">التقرير الختامي لعملية التدقيق الداخلي — ${esc(currentTermName)}</h2>
         <p><strong>إجمالي الملفات المعتمدة:</strong> ${totalFiles} | <strong>فترة التدقيق:</strong> من ${esc(firstDelivery)} إلى ${esc(lastApproval)}</p>
         <h3>ملاحظات أثناء عملية التدقيق</h3><p>${esc(notes).replace(/\n/g,"<br>")}</p>
@@ -1146,7 +1220,7 @@
         <h3>أسباب الأخطاء المرصودة</h3><p>${esc(causes).replace(/\n/g,"<br>")}</p>
         <h3>التوصيات</h3><p>${esc(recs).replace(/\n/g,"<br>")}</p>
         ${filesRowsHtml}
-        <div dir="ltr" style="border-top:1px solid #1e3a5f;padding-top:8px;margin-top:18px;font-size:11px;color:#475569;">${esc(footer)}</div>
+        <div style="border-top:1px solid #1e3a5f;padding-top:8px;margin-top:18px;text-align:center;">${footerImgTag}</div>
       </div>`;
 
     if (format === "word") {
@@ -1225,25 +1299,38 @@
     if (body) body.classList.toggle("hidden");
   }
 
+  function normalizeDeptName(d) {
+    const s = String(d || "عام").trim();
+    if (s === "اجتماعيات" || s === "الاجتماعيات" || s === "اجتماعيات ") return "المواد الاجتماعية";
+    return s || "عام";
+  }
+
   function renderDeptProgress() {
     const body = document.getElementById("deptProgressBody");
     if (!body) return;
     const map = {};
+    // Include all departments present in auditFiles and auditors
     auditFiles.forEach(f => {
-      const d = f.department || "عام";
-      if (!map[d]) map[d] = { total: 0, done: 0 };
+      const d = normalizeDeptName(f.department);
+      if (!map[d]) map[d] = { total: 0, approved: 0, audited: 0 };
       map[d].total += 1;
-      if (f.approved || f.audited) map[d].done += 1;
+      if (f.approved) map[d].approved += 1;
+      if (f.audited) map[d].audited += 1;
+    });
+    auditors.forEach(a => {
+      const d = normalizeDeptName(a.department);
+      if (!map[d]) map[d] = { total: 0, approved: 0, audited: 0 };
     });
     const entries = Object.entries(map).sort((a, b) => a[0].localeCompare(b[0], "ar"));
     body.innerHTML = entries.map(([dept, st]) => {
-      const pct = st.total ? Math.round((st.done / st.total) * 100) : 0;
+      const pct = st.total ? Math.round((st.approved / st.total) * 100) : 0;
+      const barColor = pct === 100 ? "var(--success)" : (pct >= 50 ? "var(--accent)" : "var(--primary)");
       return `<div style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:7px 9px;">
         <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:700; margin-bottom:4px;">
-          <span>${esc(dept)}</span><span>${pct}% (${st.done}/${st.total})</span>
+          <span>${esc(dept)}</span><span>${pct}% (${st.approved}/${st.total})</span>
         </div>
         <div style="height:6px; background:#e2e8f0; border-radius:999px; overflow:hidden;">
-          <div style="height:100%; width:${pct}%; background:var(--primary);"></div>
+          <div style="height:100%; width:${pct}%; background:${barColor};"></div>
         </div>
       </div>`;
     }).join("");
