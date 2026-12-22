@@ -1060,16 +1060,14 @@
       msg = `نظام Itqan Hub — المدققات اللاتي تم استلام ملفاتهن (${currentTermName})
 العدد: ${names.length}
 
-` + (names.map((n, i) => `${i + 1}. ${n}`).join("
-") || "لا توجد مدققات مستلمة حالياً.");
+` + (names.map((n, i) => `${i + 1}. ${n}`).join("\n") || "لا توجد مدققات مستلمة حالياً.");
     } else if (kind === "ready_audit") {
       const list = auditFiles.filter(f => getFileStage(f) === "ready_audit");
       const lines = list.map((f, i) => `${i + 1}. ${f.courseCode} - شعبة ${f.section} (${f.teacher || "—"})${f.exceptionalOverride ? " [وضع استثنائي]" : ""}`);
       msg = `نظام Itqan Hub — المقررات الجاهزة للتدقيق (${currentTermName})
 العدد: ${list.length}
 
-` + (lines.join("
-") || "لا توجد مقررات حالياً.");
+` + (lines.join("\n") || "لا توجد مقررات حالياً.");
     } else if (kind === "ready_approve") {
       const list = auditFiles.filter(f => getFileStage(f) === "ready_approve" && (deptFilter === "all" || normalizeDeptName(f.department) === deptFilter));
       const scope = deptFilter === "all" ? "جميع الأقسام" : "قسم: " + deptFilter;
@@ -1077,16 +1075,14 @@
       msg = `نظام Itqan Hub — المقررات الجاهزة للاعتماد — ${scope} (${currentTermName})
 العدد: ${list.length}
 
-` + (lines.join("
-") || "لا توجد مقررات حالياً.");
+` + (lines.join("\n") || "لا توجد مقررات حالياً.");
     } else {
       const list = auditFiles.filter(f => getFileStage(f) === "issues");
       const lines = list.map((f, i) => `${i + 1}. ${f.courseCode} - شعبة ${f.section} (${f.teacher || "—"}${f.issueDetails ? " | ملاحظة: " + f.issueDetails : ""})`);
       msg = `نظام Itqan Hub — المقررات بنواقص أو أخطاء (${currentTermName})
 العدد: ${list.length}
 
-` + (lines.join("
-") || "لا توجد مقررات حالياً.");
+` + (lines.join("\n") || "لا توجد مقررات حالياً.");
     }
     document.getElementById("waText").textContent = msg;
     document.getElementById("waShareLink").href = "https://wa.me/?text=" + encodeURIComponent(msg);
