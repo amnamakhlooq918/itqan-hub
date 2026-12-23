@@ -142,7 +142,7 @@
         <strong style="color:var(--primary); font-size:0.88rem;">نسبة إنجاز الأقسام (متابعة حية)</strong>
         <button class="btn btn-outline" style="padding:3px 10px; font-size:0.78rem;" onclick="toggleDeptProgress()">إخفاء / إظهار</button>
       </div>
-      <div id="deptProgressBody" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(195px,1fr)); gap:8px; margin-top:8px;"></div>
+      <div id="deptProgressBody" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:8px; margin-top:8px;"></div>
     </div>
 
     <div class="stats-grid">
@@ -435,7 +435,6 @@
         <option value="المواد الاختيارية">المواد الاختيارية</option>
         <option value="التربية الرياضية">التربية الرياضية</option>
         <option value="الحاسوب">الحاسوب</option>
-        <option value="عام">عام</option>
       </select>
     </div>
     <div class="form-group">
@@ -555,8 +554,7 @@
     "المواد التجارية",
     "المواد الاختيارية",
     "التربية الرياضية",
-    "الحاسوب",
-    "عام"
+    "الحاسوب"
   ];
 
   const todayISO = () => new Date().toISOString().slice(0, 10);
@@ -699,13 +697,22 @@
     if (s === "اللغة الانجليزية") return "اللغة الإنجليزية";
     if (s === "التربية الاسلامية") return "التربية الإسلامية";
     if (s === "العلوم التجارية" || s === "خدمة مجتمع") return "المواد التجارية";
+    if (s === "عام" || s === "فنو" || s === "اسر" || s === "أسر" || s === "الفنون" || s === "التربية الأسرية" || s === "التربية الاسرية") return "المواد الاختيارية";
     return s;
   }
 
   function inferDepartment(courseCode, courseName, explicitDept) {
-    const s = `${courseCode || ""} ${courseName || ""}`.toLowerCase();
-    // Course-code / name rules take priority when explicitDept is missing or "عام"
-    const exp = explicitDept ? normalizeDeptName(explicitDept) : "";
+    // في كشف الاستيراد، اسم المقرر هو المرجع المباشر للقسم (مع دعم عمود القسم إن وُجد)
+    const rawName = String(courseName || "").trim();
+    if (rawName) {
+      const normName = normalizeDeptName(rawName);
+      if (DEPT_ORDER.includes(normName)) return normName;
+    }
+    if (explicitDept && String(explicitDept).trim()) {
+      const normExp = normalizeDeptName(explicitDept);
+      if (DEPT_ORDER.includes(normExp)) return normExp;
+    }
+    const s = `${courseCode || ""} ${rawName}`.toLowerCase();
     if (s.includes("ريض") || s.includes("math")) return "الرياضيات";
     if (s.includes("bus") || s.includes("cpd") || s.includes("قصد") || s.includes("تام") || s.includes("تجر") || s.includes("خدمة مجتمع") || s.includes("علوم تجارية")) return "المواد التجارية";
     if (s.includes("عرب") || s.includes("بلاغ") || s.includes("نحو") || s.includes("أدب")) return "اللغة العربية";
@@ -713,17 +720,17 @@
     if (s.includes("دين") || s.includes("اسلام") || s.includes("إسلام") || s.includes("قرآن") || s.includes("فقه") || s.includes("توحيد")) return "التربية الإسلامية";
     if (s.includes("اجت") || s.includes("تاريخ") || s.includes("جغراف") || s.includes("وطن") || s.includes("مواطن")) return "المواد الاجتماعية";
     if (s.includes("علم") || s.includes("فيز") || s.includes("كيم") || s.includes("حيا") || s.includes("أحياء")) return "العلوم";
+    if (s.includes("فنو") || s.includes("اسر") || s.includes("أسر") || s.includes("فنون") || s.includes("اختيار")) return "المواد الاختيارية";
     if (s.includes("حسب") || s.includes("حاس") || s.includes("برمج") || s.includes("cs")) return "الحاسوب";
-    if (s.includes("ريض") || s.includes("بدن") || s.includes("رياضة")) return "التربية الرياضية";
-    if (exp && exp !== "عام") return exp;
-    return "عام";
+    if (s.includes("بدن") || s.includes("رياضة")) return "التربية الرياضية";
+    return "المواد الاختيارية";
   }
 
   function cleanCourseCode(code, dept) {
     let c = String(code || "").trim();
     const d = normalizeDeptName(dept);
     // Remove trailing " - القسم" or " – القسم" if present
-    c = c.replace(/\s*[-–—]\s*(الرياضيات|اللغة العربية|اللغة الإنجليزية|اللغة الانجليزية|التربية الإسلامية|التربية الاسلامية|المواد الاجتماعية|العلوم|المواد التجارية|العلوم التجارية|المواد الاختيارية|التربية الرياضية|الحاسوب|عام)\s*$/i, "").trim();
+    c = c.replace(/\s*[-–—]\s*(الرياضيات|اللغة العربية|اللغة الإنجليزية|اللغة الانجليزية|التربية الإسلامية|التربية الاسلامية|المواد الاجتماعية|العلوم|المواد التجارية|العلوم التجارية|المواد الاختيارية|التربية الرياضية|الحاسوب|المواد الاختيارية|عام)\s*$/i, "").trim();
     if (d !== "عام") {
       const escaped = d.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       c = c.replace(new RegExp(`\\s*[-–—]?\\s*${escaped}\\s*$`, "i"), "").trim();
@@ -1438,11 +1445,11 @@
     body.innerHTML = entries.map(([dept, st]) => {
       const pct = st.total ? Math.round((st.approved / st.total) * 100) : 0;
       const barColor = pct === 100 ? "var(--success)" : (pct >= 50 ? "var(--accent)" : "var(--primary)");
-      return `<div style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:7px 9px; cursor:pointer;" onclick="filterByDept('${esc(dept)}')" title="عرض ملفات ${esc(dept)}">
-        <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:700; margin-bottom:3px;">
-          <span>${esc(dept)}</span><span>${pct}% (${st.approved}/${st.total})</span>
+      return `<div style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:6px 8px; cursor:pointer; min-width:0;" onclick="filterByDept('${esc(dept)}')" title="عرض ملفات ${esc(dept)}">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; font-size:0.75rem; font-weight:700; margin-bottom:2px;">
+          <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(dept)}</span><span style="white-space:nowrap;">${st.total} ملف</span>
         </div>
-        <div style="font-size:0.69rem; color:var(--muted); margin-bottom:4px;">تسليم: ${st.delivered} | تدقيق: ${st.audited} | اعتماد: ${st.approved}</div>
+        <div style="font-size:0.67rem; color:var(--muted); margin-bottom:3px; white-space:nowrap;">تسل:${st.delivered} · تدق:${st.audited} · اعت:${st.approved} (${pct}%)</div>
         <div style="height:6px; background:#e2e8f0; border-radius:999px; overflow:hidden;">
           <div style="height:100%; width:${pct}%; background:${barColor};"></div>
         </div>
