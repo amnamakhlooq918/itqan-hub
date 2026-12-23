@@ -131,6 +131,7 @@
         </label>
         <button class="btn btn-accent" onclick="openModal('archiveModal')">أرشفة الفصل</button>
         <button class="btn btn-success" id="importTermBtn" onclick="openModal('newTermModal')">استيراد فصل جديد</button>
+        <button class="btn btn-outline" id="reclassifyDeptsBtn" onclick="reclassifyExistingDepartments()" title="إعادة ضبط أسماء وتصنيف الأقسام للسجلات الحالية">تصحيح الأقسام</button>
         <button class="btn btn-warning" id="flushBtn" onclick="openModal('flushModal')">تصفير قاعدة البيانات</button>
         <button class="btn btn-danger" onclick="handleLogout()">خروج</button>
       </div>
@@ -702,15 +703,19 @@
   }
 
   function inferDepartment(courseCode, courseName, explicitDept) {
-    if (explicitDept && String(explicitDept).trim()) return normalizeDeptName(explicitDept);
-    const s = `${courseCode} ${courseName}`.toLowerCase();
+    const s = `${courseCode || ""} ${courseName || ""}`.toLowerCase();
+    // Course-code / name rules take priority when explicitDept is missing or "عام"
+    const exp = explicitDept ? normalizeDeptName(explicitDept) : "";
     if (s.includes("ريض") || s.includes("math")) return "الرياضيات";
-    if (s.includes("bus") || s.includes("cpd") || s.includes("قصد") || s.includes("تام") || s.includes("تجر")) return "المواد التجارية";
-    if (s.includes("عرب") || s.includes("لغة")) return "اللغة العربية";
-    if (s.includes("انج") || s.includes("eng")) return "اللغة الإنجليزية";
-    if (s.includes("دين") || s.includes("اسلام")) return "التربية الإسلامية";
-    if (s.includes("اجت") || s.includes("تاريخ") || s.includes("جغراف")) return "المواد الاجتماعية";
-    if (s.includes("علم") || s.includes("فيز") || s.includes("كيم") || s.includes("حيا")) return "العلوم";
+    if (s.includes("bus") || s.includes("cpd") || s.includes("قصد") || s.includes("تام") || s.includes("تجر") || s.includes("خدمة مجتمع") || s.includes("علوم تجارية")) return "المواد التجارية";
+    if (s.includes("عرب") || s.includes("بلاغ") || s.includes("نحو") || s.includes("أدب")) return "اللغة العربية";
+    if (s.includes("انج") || s.includes("eng") || s.includes("إنجليز")) return "اللغة الإنجليزية";
+    if (s.includes("دين") || s.includes("اسلام") || s.includes("إسلام") || s.includes("قرآن") || s.includes("فقه") || s.includes("توحيد")) return "التربية الإسلامية";
+    if (s.includes("اجت") || s.includes("تاريخ") || s.includes("جغراف") || s.includes("وطن") || s.includes("مواطن")) return "المواد الاجتماعية";
+    if (s.includes("علم") || s.includes("فيز") || s.includes("كيم") || s.includes("حيا") || s.includes("أحياء")) return "العلوم";
+    if (s.includes("حسب") || s.includes("حاس") || s.includes("برمج") || s.includes("cs")) return "الحاسوب";
+    if (s.includes("ريض") || s.includes("بدن") || s.includes("رياضة")) return "التربية الرياضية";
+    if (exp && exp !== "عام") return exp;
     return "عام";
   }
 
@@ -1547,6 +1552,25 @@
     await db.collection("system_meta").doc("current_term").set({ name: termName, updatedAt: new Date().toISOString() });
     closeModal("newTermModal");
     alert(`تم استيراد الفصل (${termName}): ${cleanFiles.length} ملف و ${cleanAuditors.length} مدققة.`);
+  }
+
+  async function reclassifyExistingDepartments() {
+    if (!auditFiles.length) return alert("لا توجد ملفات لتصحيح أقسامها.");
+    if (!confirm("إعادة تصنيف وتوحيد أسماء الأقسام لجميع الملفات الحالية في قاعدة البيانات؟")) return;
+    let updated = 0;
+    for (let i = 0; i < auditFiles.length; i += 400) {
+      const batch = db.batch();
+      auditFiles.slice(i, i + 400).forEach(f => {
+        const nextDept = inferDepartment(f.courseCode, f.courseName, f.department);
+        const nextCode = cleanCourseCode(f.courseCode, nextDept);
+        if (nextDept !== f.department || nextCode !== f.courseCode) {
+          batch.update(db.collection("audit_files").doc(f.id), { department: nextDept, courseCode: nextCode });
+          updated++;
+        }
+      });
+      await batch.commit();
+    }
+    alert(`تم تحديث ${updated} ملف.`);
   }
 
   async function executeFlushDatabase() {
