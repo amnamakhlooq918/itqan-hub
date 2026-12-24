@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Itqan Hub — نظام متابعة التدقيق الداخلي للاختبارات</title>
+  <title>Itqan Hub — نظام متابعة التدقيق الداخلي</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
@@ -355,11 +355,16 @@
         <label><input type="checkbox" id="attachFinalFiles" checked style="width:auto; margin-left:6px;" /> إرفاق قائمة الملفات النهائية بالمعلمات والمدققات ضمن التقرير</label>
       </div>
       <div id="finalLockNotice" class="error-msg" style="margin-bottom:10px;"></div>
+      <div id="finalApprovalBanner" class="card" style="background:#f0fdf4; border-color:#bbf7d0; padding:10px 14px; margin-bottom:10px;">
+        <strong style="color:var(--primary);">حالة اعتماد التقرير الختامي:</strong>
+        <span id="finalApprovalStatusText" class="pill pill-warn">بانتظار اكتمال الاعتماد</span>
+      </div>
       <div class="toolbar">
         <div class="toolbar-group">
-          <button class="btn btn-outline" onclick="saveFinalDraft(true)">حفظ المسودة الآن</button>
+          <button class="btn btn-outline" id="btnSaveDraft" onclick="saveFinalDraft(true)">حفظ المسودة الآن</button>
           <button class="btn btn-primary" id="btnGenWord" disabled onclick="generateFinalReport('word')">إنشاء وتصدير التقرير الختامي (Word)</button>
           <button class="btn btn-accent" id="btnGenPdf" disabled onclick="generateFinalReport('pdf')">إنشاء وتصدير التقرير الختامي (PDF)</button>
+          <button class="btn btn-success hidden" id="btnApproveFinalReport" disabled onclick="approveFinalReport()">اعتماد التقرير الختامي</button>
         </div>
       </div>
     </div>
@@ -368,7 +373,7 @@
     <div id="view-users" class="card hidden">
       <h3 style="color:var(--primary); margin-bottom:8px;">إدارة المستخدمين والصلاحيات من الموقع</h3>
       <p style="color:var(--muted); font-size:0.84rem; margin-bottom:12px;">
-        إضافة، إيقاف، أو حذف صلاحية المستخدم يتم فوراً من هنا (عبر <code>users_roles</code>). ملاحظة: حذف الحساب نهائياً من خادم Firebase Auth يتطلب Console أو سيرفر/Functions، لكن إيقاف صلاحيته هنا يمنعه فوراً من النظام.
+        إضافة، إيقاف، أو حذف صلاحية المستخدم وتغيير دوره يتم فوراً من هنا (عبر <code>users_roles</code>) دون الحاجة للعودة لـ Firebase في كل مرة. بعد إنشاء الحساب الأولي مرة واحدة في Authentication &gt; Users، يمكنكِ إدارة كل شيء من هنا أو الضغط على <strong>إرسال رابط كلمة مرور</strong>.
       </p>
       <div class="grid-2" style="margin-bottom:12px;">
         <input type="email" id="newUserEmail" placeholder="البريد الإلكتروني (جيميل أو الوزارة)" />
@@ -617,22 +622,46 @@
 
     const isSuper = currentRole === "super_admin";
     const isCoord = currentRole === "coordinator";
-    const isViewer = currentRole === "principal" || currentRole === "assistant_principal";
+    const isAdminMgmt = currentRole === "principal" || currentRole === "assistant_principal";
+    const isViewer = isAdminMgmt;
 
     document.getElementById("tab-users").classList.toggle("hidden", !isSuper);
-    document.getElementById("flushBtn").disabled = !isSuper;
-    document.getElementById("importTermBtn").disabled = !isSuper;
+    document.getElementById("tab-whatsapp").classList.toggle("hidden", isAdminMgmt);
+
+    const flushBtn = document.getElementById("flushBtn");
+    const importBtn = document.getElementById("importTermBtn");
     const archiveBtn = document.querySelector('button[onclick="openModal(\'archiveModal\')"]');
-    if (archiveBtn) archiveBtn.disabled = !(isSuper);
+    const reclassBtn = document.getElementById("reclassifyDeptsBtn");
+
+    flushBtn.classList.toggle("hidden", !isSuper);
+    importBtn.classList.toggle("hidden", !isSuper);
+    if (archiveBtn) archiveBtn.classList.toggle("hidden", !isSuper);
+    if (reclassBtn) reclassBtn.classList.toggle("hidden", !isSuper);
+
+    flushBtn.disabled = !isSuper;
+    importBtn.disabled = !isSuper;
+    if (archiveBtn) archiveBtn.disabled = !isSuper;
+    if (reclassBtn) reclassBtn.disabled = !isSuper;
+
     document.getElementById("smartAssignBtn").disabled = isViewer;
     document.getElementById("exceptionalOverrideToggle").disabled = isViewer;
     const addTeacherBtn = document.getElementById("addTeacherBtn");
     if (addTeacherBtn) addTeacherBtn.disabled = isViewer;
-    if (isCoord) {
-      document.getElementById("flushBtn").disabled = true;
-      document.getElementById("importTermBtn").disabled = true;
-      if (archiveBtn) archiveBtn.disabled = true;
-    }
+
+    const canEditFinal = isSuper || isCoord;
+    ["finalNotes", "finalCauses", "finalRecommendations", "finalHeaderFile", "finalFooterFile", "attachFinalFiles"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.disabled = !canEditFinal;
+    });
+    const btnSaveDraft = document.getElementById("btnSaveDraft");
+    if (btnSaveDraft) btnSaveDraft.classList.toggle("hidden", !canEditFinal);
+    const btnGenWord = document.getElementById("btnGenWord");
+    const btnGenPdf = document.getElementById("btnGenPdf");
+    if (btnGenWord) btnGenWord.classList.toggle("hidden", !canEditFinal);
+    if (btnGenPdf) btnGenPdf.classList.toggle("hidden", !canEditFinal);
+
+    const btnApproveFinal = document.getElementById("btnApproveFinalReport");
+    if (btnApproveFinal) btnApproveFinal.classList.toggle("hidden", !(isSuper || isAdminMgmt));
 
     startListeners();
   });
@@ -663,13 +692,14 @@
       renderAll();
     }));
     unsubs.push(db.collection("final_report").doc("draft").onSnapshot(doc => {
-      if (!doc.exists) return;
+      if (!doc.exists) { renderFinalApprovalStatus(null); return; }
       const d = doc.data();
       if (d.headerImage) { finalHeaderImage = d.headerImage; const p = document.getElementById("finalHeaderPreview"); if (p) { p.src = d.headerImage; p.style.display = "block"; } }
       if (d.footerImage) { finalFooterImage = d.footerImage; const p = document.getElementById("finalFooterPreview"); if (p) { p.src = d.footerImage; p.style.display = "block"; } }
       if (document.activeElement.id !== "finalNotes") document.getElementById("finalNotes").value = d.notes || "";
       if (document.activeElement.id !== "finalCauses") document.getElementById("finalCauses").value = d.causes || "";
       if (document.activeElement.id !== "finalRecommendations") document.getElementById("finalRecommendations").value = d.recommendations || "";
+      renderFinalApprovalStatus(d);
     }));
     if (currentRole === "super_admin") {
       unsubs.push(db.collection("users_roles").onSnapshot(snap => {
@@ -1255,6 +1285,46 @@
     return { rows, totalFiles, totalErrors, pct };
   }
 
+  let latestFinalDraftData = null;
+
+  function renderFinalApprovalStatus(d) {
+    latestFinalDraftData = d || null;
+    const badge = document.getElementById("finalApprovalStatusText");
+    const btnApprove = document.getElementById("btnApproveFinalReport");
+    const totalFiles = auditFiles.length;
+    const approved = auditFiles.filter(f => f.approved).length;
+    const allApproved = totalFiles > 0 && approved === totalFiles;
+
+    if (d && d.reportApproved) {
+      badge.className = "pill pill-ok";
+      badge.textContent = `معتمد رسمياً بواسطة ${d.reportApprovedBy || "الإدارة"} (${d.reportApprovedRole || ""}) في ${(d.reportApprovedAt || "").slice(0, 10)}`;
+      if (btnApprove) { btnApprove.disabled = true; btnApprove.textContent = "تم اعتماد التقرير الختامي"; }
+    } else {
+      badge.className = "pill pill-warn";
+      badge.textContent = allApproved ? "جاهز لاعتماد إدارة المدرسة" : "بانتظار اكتمال تدقيق واعتماد جميع الملفات";
+      if (btnApprove) { btnApprove.disabled = !allApproved; btnApprove.textContent = "اعتماد التقرير الختامي"; }
+    }
+  }
+
+  async function approveFinalReport() {
+    if (!(currentRole === "principal" || currentRole === "assistant_principal" || currentRole === "super_admin")) {
+      return alert("اعتماد التقرير الختامي متاح لإدارة المدرسة والسوبر أدمن فقط.");
+    }
+    const totalFiles = auditFiles.length;
+    const approved = auditFiles.filter(f => f.approved).length;
+    if (totalFiles === 0 || approved !== totalFiles) {
+      return alert("لا يمكن اعتماد التقرير الختامي قبل اكتمال تدقيق واعتماد جميع الملفات.");
+    }
+    if (!confirm("تأكيد الاعتماد الرسمي للتقرير الختامي للفصل الحالي؟")) return;
+    await db.collection("final_report").doc("draft").set({
+      reportApproved: true,
+      reportApprovedBy: currentUser?.email || "",
+      reportApprovedRole: currentRole,
+      reportApprovedAt: new Date().toISOString()
+    }, { merge: true });
+    alert("تم اعتماد التقرير الختامي وحفظه في السجل.");
+  }
+
   function updateFinalReportLock() {
     const { totalFiles, totalErrors, pct } = renderFinalErrorsTable();
     const approved = auditFiles.filter(f => f.approved).length;
@@ -1264,6 +1334,7 @@
     document.getElementById("finalLockNotice").textContent = unlocked
       ? `تم اعتماد جميع الملفات (${approved}/${totalFiles}). يمكنكِ الآن إنشاء التقرير الختامي (الأخطاء المرصودة: ${totalErrors} بنسبة ${pct}%).`
       : `زر إنشاء التقرير الختامي مقفل حتى اعتماد جميع الملفات (المعتمد: ${approved} من ${totalFiles}).`;
+    renderFinalApprovalStatus(latestFinalDraftData);
   }
 
   function saveFinalDraftDebounced() {
@@ -1371,6 +1442,7 @@
     if (!email) return alert("أدخلي البريد الإلكتروني.");
     await db.collection("users_roles").doc(encodeURIComponent(email)).set({ email, role, status: "active" });
     document.getElementById("newUserEmail").value = "";
+    alert("تم حفظ الصلاحية في users_roles.\nتأكدي من إنشاء الحساب في Firebase Console > Authentication > Users بنفس الإيميل ثم اضغطي «إرسال رابط كلمة مرور».");
   }
 
   async function toggleUserStatus(docId, currentStatus) {
@@ -1384,6 +1456,19 @@
     await db.collection("users_roles").doc(docId).delete();
   }
 
+  async function sendPasswordResetForUser(email) {
+    if (!email) return;
+    if (!confirm("إرسال رابط تعيين/إعادة تعيين كلمة مرور إلى " + email + "؟\n(ملاحظة: يجب أن يكون الحساب مضافاً في Firebase Authentication > Users أولاً).")) return;
+    try {
+      await auth.sendPasswordResetEmail(email);
+      alert("تم إرسال رابط تعيين كلمة المرور إلى " + email + " (تحققي من صندوق الوارد أو الرسائل غير المرغوب فيها).");
+    } catch (e) {
+      alert("تعذر الإرسال: " + (e.code === "auth/user-not-found"
+        ? "هذا الإيميل غير موجود في Firebase Authentication بعد. أضيفيه أولاً من Authentication > Users."
+        : (e.message || e.code || "خطأ غير متوقع")));
+    }
+  }
+
   function renderUsersTable() {
     document.getElementById("usersBody").innerHTML = roleUsers.map(u => `
       <tr>
@@ -1391,6 +1476,7 @@
         <td>${esc(u.role)}</td>
         <td>${u.status === "disabled" ? '<span class="pill pill-err">موقوف</span>' : '<span class="pill pill-ok">مفعّل</span>'}</td>
         <td>
+          <button class="btn btn-outline" onclick="sendPasswordResetForUser('${esc(u.email)}')">إرسال رابط كلمة مرور</button>
           <button class="btn btn-outline" onclick="toggleUserStatus('${u.id}','${u.status || "active"}')">${u.status === "disabled" ? "تفعيل" : "إيقاف"}</button>
           <button class="btn btn-danger" onclick="deleteUserRole('${u.id}','${esc(u.email)}')">حذف الصلاحية</button>
         </td>
@@ -1489,6 +1575,7 @@
   }
 
   async function executeNewTermImport() {
+    if (currentRole !== "super_admin") return alert("الاستيراد متاح للسوبر أدمن فقط.");
     const sem = document.getElementById("newTermSemester").value;
     const yr = document.getElementById("newTermYear").value;
     const termName = `${sem} ${yr}`;
@@ -1583,6 +1670,7 @@
   }
 
   async function executeFlushDatabase() {
+    if (currentRole !== "super_admin") return alert("التصفير متاح للسوبر أدمن فقط.");
     if (document.getElementById("flushConfirmInput").value.trim() !== "RESET") return alert("اكتبي RESET للتأكيد.");
     await deleteCollectionDocs("audit_files");
     await deleteCollectionDocs("auditors");
