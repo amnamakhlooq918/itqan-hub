@@ -36,7 +36,11 @@
     .btn-warning { background: var(--warning); color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--border); }
+    .btn-google { background: #fff; color: #1f2937; border: 1.5px solid #cbd5e1; font-size: 0.9rem; padding: 10px 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+    .btn-google:hover { background: #f8fafc; border-color: #94a3b8; }
     .btn-block { width: 100%; }
+    .divider { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 0.8rem; margin: 14px 0; }
+    .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .toolbar-group { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
     .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
@@ -69,10 +73,11 @@
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.58); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 14px; }
     .modal-card { background: #fff; border-radius: var(--radius); max-width: 720px; width: 100%; padding: 20px; max-height: 92vh; overflow-y: auto; }
     .import-box { border: 1px dashed var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; background: var(--bg); }
+    .bulk-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
     .msg-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px; white-space: pre-wrap; font-size: 0.86rem; margin-top: 8px; }
     .print-header, .print-footer { display: none; }
-        @media (max-width: 1100px) { #deptProgressBody { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+    @media (max-width: 1100px) { #deptProgressBody { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
     @media (max-width: 600px) { #deptProgressBody { grid-template-columns: 1fr !important; } }
     @media print {
       body { background: #fff; padding: 0; }
@@ -102,7 +107,17 @@
   <!-- Login -->
   <div id="loginView" class="card login-box">
     <h2 style="color:var(--primary); margin-bottom:6px;">تسجيل الدخول</h2>
-    <p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">أدخلي البريد الإلكتروني وكلمة المرور المسجلة في Firebase Authentication.</p>
+    <p style="color:var(--muted); font-size:0.86rem; margin-bottom:14px;">ادخلي مباشرة بحساب Google (للمنسقات والإدارة المفعّلة إيميلاتهن في النظام)، أو استخدمي البريد وكلمة المرور كخيار احتياطي.</p>
+    <button class="btn btn-google btn-block" onclick="handleGoogleLogin()">
+      <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+        <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.6 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.4-.4-3.5z"/>
+        <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+        <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+        <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.2-.1-2.4-.4-3.5z"/>
+      </svg>
+      الدخول بحساب Google (بضغطة واحدة)
+    </button>
+    <div class="divider">أو الدخول بالبريد وكلمة المرور</div>
     <div class="form-group">
       <label for="emailInput">البريد الإلكتروني</label>
       <input type="email" id="emailInput" placeholder="name@example.com" />
@@ -373,18 +388,42 @@
     <div id="view-users" class="card hidden">
       <h3 style="color:var(--primary); margin-bottom:8px;">إدارة المستخدمين والصلاحيات من الموقع</h3>
       <p style="color:var(--muted); font-size:0.84rem; margin-bottom:12px;">
-        إضافة، إيقاف، أو حذف صلاحية المستخدم وتغيير دوره يتم فوراً من هنا (عبر <code>users_roles</code>) دون الحاجة للعودة لـ Firebase في كل مرة. بعد إنشاء الحساب الأولي مرة واحدة في Authentication &gt; Users، يمكنكِ إدارة كل شيء من هنا أو الضغط على <strong>إرسال رابط كلمة مرور</strong>.
+        أضيفي إيميلات Gmail (فردياً أو جماعياً) إلى <code>users_roles</code>، ثم تضغط المستخدمة على <strong>«الدخول بحساب Google»</strong> للدخول مباشرة بصلاحياتها دون الحاجة لإنشاء كلمات مرور أو العودة إلى Firebase.
       </p>
-      <div class="grid-2" style="margin-bottom:12px;">
-        <input type="email" id="newUserEmail" placeholder="البريد الإلكتروني (جيميل أو الوزارة)" />
-        <select id="newUserRole">
-          <option value="super_admin">Super Admin</option>
-          <option value="coordinator">منسق اللجنة (Coordinator)</option>
-          <option value="principal">المديرة (Principal)</option>
-          <option value="assistant_principal">المديرة المساعدة (Assistant Principal)</option>
-        </select>
+
+      <!-- Single Add -->
+      <div class="bulk-box">
+        <h4 style="color:var(--primary); margin-bottom:8px;">إضافة مستخدم واحد</h4>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <input type="email" id="newUserEmail" placeholder="example@gmail.com" />
+          <select id="newUserRole">
+            <option value="coordinator">منسق اللجنة (Coordinator)</option>
+            <option value="principal">المديرة (Principal)</option>
+            <option value="assistant_principal">المديرة المساعدة (Assistant Principal)</option>
+            <option value="super_admin">Super Admin</option>
+          </select>
+        </div>
+        <button class="btn btn-success" onclick="addRoleUser()">إضافة / تفعيل المستخدم</button>
       </div>
-      <button class="btn btn-success" style="margin-bottom:14px;" onclick="addRoleUser()">إضافة / تفعيل المستخدم</button>
+
+      <!-- Bulk Add -->
+      <div class="bulk-box">
+        <h4 style="color:var(--primary); margin-bottom:6px;">إضافة جماعية (Bulk Add) — لإيميلات منسقات اللجنة أو الإدارة</h4>
+        <p style="color:var(--muted); font-size:0.8rem; margin-bottom:8px;">الصقي عدة إيميلات (كل إيميل في سطر مستقل، أو مفصولة بفاصلة <code>,</code> أو مسافة) وسيتم التحقق منها وإزالة المكرر تلقائياً ثم إضافتها دفعة واحدة إلى <code>users_roles</code>.</p>
+        <div class="form-group">
+          <textarea id="bulkUserEmails" placeholder="user1@gmail.com&#10;user2@gmail.com&#10;user3@gmail.com"></textarea>
+        </div>
+        <div class="grid-2" style="align-items:center;">
+          <select id="bulkUserRole">
+            <option value="coordinator">منسق اللجنة (Coordinator)</option>
+            <option value="principal">المديرة (Principal)</option>
+            <option value="assistant_principal">المديرة المساعدة (Assistant Principal)</option>
+            <option value="super_admin">Super Admin</option>
+          </select>
+          <button class="btn btn-primary" onclick="addBulkRoleUsers()">إضافة الكل دفعة واحدة</button>
+        </div>
+      </div>
+
       <div class="table-wrap solo">
         <table style="min-width:750px;">
           <thead>
@@ -608,7 +647,10 @@
     }
 
     if (!roleActive) {
-      alert("تم إيقاف صلاحية هذا الحساب من إدارة النظام.");
+      const msg = !snap.exists
+        ? "هذا الحساب (" + emailKey + ") غير مضاف في قائمة الصلاحيات (users_roles). يرجى التواصل مع إدارة النظام لتفعيله."
+        : "تم إيقاف صلاحية هذا الحساب (" + emailKey + ") من إدارة النظام.";
+      alert(msg);
       await auth.signOut();
       return;
     }
@@ -630,7 +672,7 @@
 
     const flushBtn = document.getElementById("flushBtn");
     const importBtn = document.getElementById("importTermBtn");
-    const archiveBtn = document.querySelector('button[onclick="openModal(\'archiveModal\')"]');
+    const archiveBtn = document.querySelector('button[onclick="openModal('archiveModal')"]');
     const reclassBtn = document.getElementById("reclassifyDeptsBtn");
 
     flushBtn.classList.toggle("hidden", !isSuper);
@@ -665,6 +707,27 @@
 
     startListeners();
   });
+
+  async function handleGoogleLogin() {
+    const err = document.getElementById("loginError");
+    err.classList.add("hidden");
+    try {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      await auth.signInWithPopup(provider);
+    } catch (e) {
+      let msg = e.message || e.code || "تعذر الدخول بحساب Google.";
+      if (e.code === "auth/unauthorized-domain") {
+        msg = "النطاق غير مصرح به في Firebase. أضيفي نطاق موقعكِ في Authentication > Settings > Authorized domains.";
+      } else if (e.code === "auth/popup-blocked") {
+        msg = "المتصفح حظر النافذة المنبثقة. اسمحي بالنوافذ المنبثقة لهذا الموقع ثم أعيدي المحاولة.";
+      } else if (e.code === "auth/operation-not-allowed") {
+        msg = "خيار Google Sign-In غير مفعّل بعد في Firebase Console > Authentication > Sign-in method.";
+      }
+      err.textContent = msg;
+      err.classList.remove("hidden");
+    }
+  }
 
   async function handleEmailLogin() {
     const email = document.getElementById("emailInput").value.trim();
@@ -734,7 +797,6 @@
   }
 
   function inferDepartment(courseCode, courseName, explicitDept) {
-    // في كشف الاستيراد، اسم المقرر هو المرجع المباشر للقسم (مع دعم عمود القسم إن وُجد)
     const rawName = String(courseName || "").trim();
     if (rawName) {
       const normName = normalizeDeptName(rawName);
@@ -761,7 +823,6 @@
   function cleanCourseCode(code, dept) {
     let c = String(code || "").trim();
     const d = normalizeDeptName(dept);
-    // Remove trailing " - القسم" or " – القسم" if present
     c = c.replace(/\s*[-–—]\s*(الرياضيات|اللغة العربية|اللغة الإنجليزية|اللغة الانجليزية|التربية الإسلامية|التربية الاسلامية|المواد الاجتماعية|العلوم|المواد التجارية|العلوم التجارية|المواد الاختيارية|التربية الرياضية|الحاسوب|المواد الاختيارية|عام)\s*$/i, "").trim();
     if (d !== "عام") {
       const escaped = d.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -1439,10 +1500,34 @@
     if (currentRole !== "super_admin") return alert("للسوبر أدمن فقط.");
     const email = (document.getElementById("newUserEmail").value || "").trim().toLowerCase();
     const role = document.getElementById("newUserRole").value;
-    if (!email) return alert("أدخلي البريد الإلكتروني.");
+    if (!email || !email.includes("@")) return alert("أدخلي بريداً إلكترونياً صحيحاً.");
     await db.collection("users_roles").doc(encodeURIComponent(email)).set({ email, role, status: "active" });
     document.getElementById("newUserEmail").value = "";
-    alert("تم حفظ الصلاحية في users_roles.\nتأكدي من إنشاء الحساب في Firebase Console > Authentication > Users بنفس الإيميل ثم اضغطي «إرسال رابط كلمة مرور».");
+    alert("تم حفظ الصلاحية في users_roles بنجاح.\nيمكن للمستخدمة الآن الدخول مباشرة عبر زر «الدخول بحساب Google».");
+  }
+
+  async function addBulkRoleUsers() {
+    if (currentRole !== "super_admin") return alert("للسوبر أدمن فقط.");
+    const raw = document.getElementById("bulkUserEmails").value || "";
+    const role = document.getElementById("bulkUserRole").value;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const parts = raw.split(/[\n,;\s]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
+    const uniqueValid = [...new Set(parts.filter(e => emailRegex.test(e)))];
+    const invalid = [...new Set(parts.filter(e => !emailRegex.test(e)))];
+    if (!uniqueValid.length) return alert("لم يتم العثور على أي بريد إلكتروني صحيح.");
+
+    for (let i = 0; i < uniqueValid.length; i += 400) {
+      const batch = db.batch();
+      uniqueValid.slice(i, i + 400).forEach(email => {
+        const ref = db.collection("users_roles").doc(encodeURIComponent(email));
+        batch.set(ref, { email, role, status: "active" });
+      });
+      await batch.commit();
+    }
+    document.getElementById("bulkUserEmails").value = "";
+    let msg = `تم إضافة وتفعيل ${uniqueValid.length} حساب بنجاح بدور (${role}).\nيمكنهن الآن الدخول مباشرة عبر زر «الدخول بحساب Google».`;
+    if (invalid.length) msg += `\n\nتنبيه — تم تجاهل صيغ غير صحيحة (${invalid.length}):\n${invalid.join("\n")}`;
+    alert(msg);
   }
 
   async function toggleUserStatus(docId, currentStatus) {
@@ -1458,13 +1543,13 @@
 
   async function sendPasswordResetForUser(email) {
     if (!email) return;
-    if (!confirm("إرسال رابط تعيين/إعادة تعيين كلمة مرور إلى " + email + "؟\n(ملاحظة: يجب أن يكون الحساب مضافاً في Firebase Authentication > Users أولاً).")) return;
+    if (!confirm("إرسال رابط تعيين/إعادة تعيين كلمة مرور إلى " + email + "؟\n(ملاحظة: للدخول بـ Google لا حاجة لكلمة مرور).")) return;
     try {
       await auth.sendPasswordResetEmail(email);
       alert("تم إرسال رابط تعيين كلمة المرور إلى " + email + " (تحققي من صندوق الوارد أو الرسائل غير المرغوب فيها).");
     } catch (e) {
       alert("تعذر الإرسال: " + (e.code === "auth/user-not-found"
-        ? "هذا الإيميل غير موجود في Firebase Authentication بعد. أضيفيه أولاً من Authentication > Users."
+        ? "هذا الإيميل غير موجود في Firebase Authentication بعد. يمكنها الدخول مباشرة عبر زر Google، أو إضافته من Authentication > Users."
         : (e.message || e.code || "خطأ غير متوقع")));
     }
   }
