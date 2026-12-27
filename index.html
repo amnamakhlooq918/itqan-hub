@@ -668,6 +668,9 @@
     const isViewer = isAdminMgmt;
 
     document.getElementById("tab-users").classList.toggle("hidden", !isSuper);
+    document.getElementById("view-users").classList.toggle("hidden", !isSuper);
+if (!isSuper) switchTab("files");
+
     document.getElementById("tab-whatsapp").classList.toggle("hidden", isAdminMgmt);
 
     const flushBtn = document.getElementById("flushBtn");
