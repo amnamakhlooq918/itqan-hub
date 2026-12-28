@@ -96,9 +96,13 @@
       <h1>Itqan Hub منصة اتقان</h1>
       <p>نظام ادارة التدقيق الداخلي</p>
     </div>
-    <div class="sync-badge">
-      <span class="sync-dot local" id="syncDot"></span>
-      <span id="syncText">جارٍ الاتصال...</span>
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <div class="sync-badge">
+        <span class="sync-dot local" id="syncDot"></span>
+        <span id="syncText">جارٍ الاتصال...</span>
+      </div>
+      <button class="btn btn-outline hidden" id="headerChangePassBtn" onclick="openModal('changePassModal')">تغيير كلمة المرور</button>
+      <button class="btn btn-danger hidden" id="headerLogoutBtn" onclick="handleLogout()">خروج</button>
     </div>
   </div>
 </header>
@@ -150,7 +154,7 @@
         <button class="btn btn-success" id="importTermBtn" onclick="openModal('newTermModal')">استيراد فصل جديد</button>
         <button class="btn btn-outline" id="reclassifyDeptsBtn" onclick="reclassifyExistingDepartments()" title="إعادة ضبط أسماء وتصنيف الأقسام للسجلات الحالية">تصحيح الأقسام</button>
         <button class="btn btn-warning" id="flushBtn" onclick="openModal('flushModal')">تصفير قاعدة البيانات</button>
-        <button class="btn btn-danger" onclick="handleLogout()">خروج</button>
+        <button class="btn btn-outline hidden" id="usersAdminBtn" onclick="switchTab('users')">إدارة المستخدمين والصلاحيات</button>
       </div>
     </div>
 
@@ -179,7 +183,6 @@
       <button class="tab-btn" id="tab-reports" onclick="switchTab('reports')">التقارير (يومي / تدقيق / اعتماد)</button>
       <button class="tab-btn" id="tab-whatsapp" onclick="switchTab('whatsapp')">رسائل الواتسب</button>
       <button class="tab-btn" id="tab-final" onclick="switchTab('final')">التقرير الختامي</button>
-      <button class="tab-btn" id="tab-users" onclick="switchTab('users')">إدارة المستخدمين والصلاحيات</button>
     </div>
 
     <!-- 1. Files Tab -->
@@ -393,17 +396,21 @@
 
       <!-- Single Add -->
       <div class="bulk-box">
-        <h4 style="color:var(--primary); margin-bottom:8px;">إضافة مستخدم واحد</h4>
+        <h4 style="color:var(--primary); margin-bottom:6px;">إنشاء حساب وتفعيله مباشرة (بدون فتح Firebase)</h4>
+        <p style="color:var(--muted); font-size:0.8rem; margin-bottom:8px;">إذا كتبتِ كلمة مرور (6 أحرف على الأقل)، سيتم إنشاء الحساب في Firebase Authentication وتفعيله في <code>users_roles</code> بنفس اللحظة دون خروجكِ من حسابكِ. وإذا تركتِ خانة كلمة المرور فارغة، سيتم إضافة/تحديث الصلاحية فقط (لحسابات Google أو الحسابات الموجودة مسبقاً).</p>
         <div class="grid-2" style="margin-bottom:10px;">
-          <input type="email" id="newUserEmail" placeholder="example@gmail.com" />
+          <input type="email" id="newUserEmail" placeholder="name@moe.bh أو example@gmail.com" />
+          <input type="password" id="newUserPassword" placeholder="كلمة مرور مؤقتة (6 أحرف+، اختياري لـ Google)" />
+        </div>
+        <div class="grid-2" style="align-items:center;">
           <select id="newUserRole">
             <option value="coordinator">منسق اللجنة (Coordinator)</option>
             <option value="principal">المديرة (Principal)</option>
             <option value="assistant_principal">المديرة المساعدة (Assistant Principal)</option>
             <option value="super_admin">Super Admin</option>
           </select>
+          <button class="btn btn-success" onclick="addRoleUser()">إنشاء الحساب وتفعيله</button>
         </div>
-        <button class="btn btn-success" onclick="addRoleUser()">إضافة / تفعيل المستخدم</button>
       </div>
 
       <!-- Bulk Add -->
@@ -560,6 +567,26 @@
   </div>
 </div>
 
+<!-- Change Password Modal -->
+<div id="changePassModal" class="modal-backdrop hidden">
+  <div class="modal-card" style="max-width:460px;">
+    <h3 style="color:var(--primary); margin-bottom:8px;">تغيير كلمة المرور</h3>
+    <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">أدخلي كلمة المرور الجديدة لحسابكِ في منصة Itqan Hub (6 أحرف أو أرقام على الأقل).</p>
+    <div class="form-group">
+      <label for="cpNewPass">كلمة المرور الجديدة</label>
+      <input type="password" id="cpNewPass" placeholder="******" />
+    </div>
+    <div class="form-group">
+      <label for="cpConfirmPass">تأكيد كلمة المرور الجديدة</label>
+      <input type="password" id="cpConfirmPass" placeholder="******" />
+    </div>
+    <div class="toolbar-group" style="justify-content:flex-end;">
+      <button class="btn btn-outline" onclick="closeModal('changePassModal')">إلغاء</button>
+      <button class="btn btn-primary" onclick="handleChangePassword()">حفظ كلمة المرور</button>
+    </div>
+  </div>
+</div>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -627,6 +654,8 @@
       document.getElementById("loginView").classList.remove("hidden");
       document.getElementById("syncDot").classList.add("local");
       document.getElementById("syncText").textContent = "غير مسجل الدخول";
+      document.getElementById("headerLogoutBtn")?.classList.add("hidden");
+      document.getElementById("headerChangePassBtn")?.classList.add("hidden");
       return;
     }
     currentUser = user;
@@ -667,9 +696,13 @@
     const isAdminMgmt = currentRole === "principal" || currentRole === "assistant_principal";
     const isViewer = isAdminMgmt;
 
-    document.getElementById("tab-users").classList.toggle("hidden", !isSuper);
+    document.getElementById("headerLogoutBtn")?.classList.remove("hidden");
+    const isPasswordUser = user.providerData && user.providerData.some(p => p.providerId === "password");
+    document.getElementById("headerChangePassBtn")?.classList.toggle("hidden", !isPasswordUser);
+    const usersBtn = document.getElementById("usersAdminBtn");
+    if (usersBtn) usersBtn.classList.toggle("hidden", !isSuper);
     document.getElementById("view-users").classList.toggle("hidden", !isSuper);
-if (!isSuper) switchTab("files");
+    if (!isSuper) switchTab("files");
 
     document.getElementById("tab-whatsapp").classList.toggle("hidden", isAdminMgmt);
 
@@ -778,7 +811,8 @@ if (!isSuper) switchTab("files");
   function switchTab(tab) {
     ["files","auditors","reports","whatsapp","final","users"].forEach(t => {
       document.getElementById("view-" + t).classList.toggle("hidden", t !== tab);
-      document.getElementById("tab-" + t).classList.toggle("active", t === tab);
+      const tabEl = document.getElementById("tab-" + t);
+      if (tabEl) tabEl.classList.toggle("active", t === tab);
     });
     setTimeout(() => {
       syncDualScroll("filesTopScroll", "filesTableWrap", "filesTopScrollInner", "filesTable");
@@ -1499,14 +1533,60 @@ if (!isSuper) switchTab("files");
     }
   }
 
+  async function handleChangePassword() {
+    const p1 = document.getElementById("cpNewPass").value;
+    const p2 = document.getElementById("cpConfirmPass").value;
+    if (!p1 || p1.length < 6) return alert("كلمة المرور يجب أن تكون 6 أحرف على الأقل.");
+    if (p1 !== p2) return alert("كلمتا المرور غير متطابقتين.");
+    try {
+      await auth.currentUser.updatePassword(p1);
+      document.getElementById("cpNewPass").value = "";
+      document.getElementById("cpConfirmPass").value = "";
+      closeModal("changePassModal");
+      alert("تم تغيير كلمة المرور بنجاح.");
+    } catch (e) {
+      if (e.code === "auth/requires-recent-login") {
+        alert("لأسباب أمنية، يرجى تسجيل الخروج والدخول مرة أخرى ثم إعادة محاولة تغيير كلمة المرور.");
+      } else {
+        alert("تعذر تغيير كلمة المرور: " + (e.message || e.code));
+      }
+    }
+  }
+
   async function addRoleUser() {
     if (currentRole !== "super_admin") return alert("للسوبر أدمن فقط.");
     const email = (document.getElementById("newUserEmail").value || "").trim().toLowerCase();
+    const password = (document.getElementById("newUserPassword")?.value || "");
     const role = document.getElementById("newUserRole").value;
     if (!email || !email.includes("@")) return alert("أدخلي بريداً إلكترونياً صحيحاً.");
+    if (password && password.length < 6) return alert("كلمة المرور يجب أن تكون 6 أحرف على الأقل.");
+
+    let authNote = "";
+    if (password) {
+      const appName = "SecondaryAdminApp";
+      let secondaryApp = firebase.apps.find(a => a.name === appName);
+      if (!secondaryApp) {
+        secondaryApp = firebase.initializeApp(firebaseConfig, appName);
+      }
+      try {
+        await secondaryApp.auth().createUserWithEmailAndPassword(email, password);
+        await secondaryApp.auth().signOut();
+        authNote = "وتم إنشاء حساب الدخول في Firebase بكلمة المرور المحددة بنجاح!";
+      } catch (e) {
+        if (e.code === "auth/email-already-in-use") {
+          authNote = "الحساب موجود مسبقاً في Firebase Authentication، وتم تحديث صلاحيته في النظام فقط.";
+        } else {
+          return alert("تعذر إنشاء الحساب: " + (e.message || e.code));
+        }
+      }
+    } else {
+      authNote = "تم حفظ الصلاحية في النظام فقط (للدخول عبر Google أو إذا كان الحساب منشأً مسبقاً).";
+    }
+
     await db.collection("users_roles").doc(encodeURIComponent(email)).set({ email, role, status: "active" });
     document.getElementById("newUserEmail").value = "";
-    alert("تم حفظ الصلاحية في users_roles بنجاح.\nيمكن للمستخدمة الآن الدخول مباشرة عبر زر «الدخول بحساب Google».");
+    if (document.getElementById("newUserPassword")) document.getElementById("newUserPassword").value = "";
+    alert("تم بنجاح:\n" + authNote);
   }
 
   async function addBulkRoleUsers() {
